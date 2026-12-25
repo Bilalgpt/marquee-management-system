@@ -1,0 +1,727 @@
+<title>Marquee Manager — Venue Booking Demo</title>
+<style>
+  :root{
+    --bg:#F7F4EE; --surface:#FFFFFF; --surface-2:#F1ECE1; --inset:#FBF9F4;
+    --ink:#1E2420; --ink-soft:#5C665E; --ink-faint:#8A938B;
+    --line:#E6DECF; --line-soft:#EFE9DD;
+    --brand:#0E5C4A; --brand-2:#0A4537; --brand-ink:#0E5C4A;
+    --gold:#B4872F; --gold-soft:#E7D4A6;
+    --side:#0C473A; --side-2:#0A3D32; --side-ink:#DCEAE2; --side-faint:#7FA394;
+    --ok:#2E9E6B; --ok-bg:#E4F3EA; --ok-ink:#1C6E48;
+    --hold:#C98A1E; --hold-bg:#FaefD6; --hold-ink:#8A5E10;
+    --info:#2F6DB0; --info-bg:#E4EEF8;
+    --shadow:0 1px 2px rgba(20,30,25,.05), 0 8px 24px -12px rgba(20,30,25,.14);
+    --shadow-lg:0 24px 60px -24px rgba(16,40,30,.4);
+    --radius:14px; --radius-sm:10px;
+    --h-jasmine:#C79A3A; --h-rose:#C64B6E; --h-lily:#4E8D6E;
+    --h-orchid:#7E5BB5; --h-tulip:#D9673B; --h-lotus:#CF6598;
+    --serif:"Palatino Linotype","Book Antiqua","Iowan Old Style",Georgia,serif;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#121410; --surface:#1B1F19; --surface-2:#232820; --inset:#171a15;
+      --ink:#EFEDE3; --ink-soft:#A9B1A5; --ink-faint:#79816f;
+      --line:#2D332A; --line-soft:#262B23;
+      --brand:#44B993; --brand-2:#3BAF8E; --brand-ink:#58C7A3;
+      --gold:#D7B160; --gold-soft:#4a3d20;
+      --side:#0C312A; --side-2:#0A2A24; --side-ink:#D6E7DE; --side-faint:#6F9385;
+      --ok:#47C08C; --ok-bg:#15241c; --ok-ink:#7bd6ab;
+      --hold:#E0B256; --hold-bg:#2a2112; --hold-ink:#edca7e;
+      --info:#6AA6E0; --info-bg:#14212e;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.6);
+      --shadow-lg:0 24px 70px -22px rgba(0,0,0,.75);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F7F4EE; --surface:#FFFFFF; --surface-2:#F1ECE1; --inset:#FBF9F4;
+    --ink:#1E2420; --ink-soft:#5C665E; --ink-faint:#8A938B;
+    --line:#E6DECF; --line-soft:#EFE9DD;
+    --brand:#0E5C4A; --brand-2:#0A4537; --brand-ink:#0E5C4A; --gold:#B4872F; --gold-soft:#E7D4A6;
+    --side:#0C473A; --side-2:#0A3D32; --side-ink:#DCEAE2; --side-faint:#7FA394;
+    --ok:#2E9E6B; --ok-bg:#E4F3EA; --ok-ink:#1C6E48;
+    --hold:#C98A1E; --hold-bg:#Faefd6; --hold-ink:#8A5E10; --info:#2F6DB0; --info-bg:#E4EEF8;
+    --shadow:0 1px 2px rgba(20,30,25,.05), 0 8px 24px -12px rgba(20,30,25,.14);
+    --shadow-lg:0 24px 60px -24px rgba(16,40,30,.4);
+  }
+  :root[data-theme="dark"]{
+    --bg:#121410; --surface:#1B1F19; --surface-2:#232820; --inset:#171a15;
+    --ink:#EFEDE3; --ink-soft:#A9B1A5; --ink-faint:#79816f;
+    --line:#2D332A; --line-soft:#262B23;
+    --brand:#44B993; --brand-2:#3BAF8E; --brand-ink:#58C7A3; --gold:#D7B160; --gold-soft:#4a3d20;
+    --side:#0C312A; --side-2:#0A2A24; --side-ink:#D6E7DE; --side-faint:#6F9385;
+    --ok:#47C08C; --ok-bg:#15241c; --ok-ink:#7bd6ab;
+    --hold:#E0B256; --hold-bg:#2a2112; --hold-ink:#edca7e; --info:#6AA6E0; --info-bg:#14212e;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.6);
+    --shadow-lg:0 24px 70px -22px rgba(0,0,0,.75);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:.2px;text-wrap:balance;}
+  .num{font-variant-numeric:tabular-nums;}
+  button{font-family:inherit;cursor:pointer;}
+  a{color:inherit;}
+  ::selection{background:var(--gold-soft);}
+
+  /* ---------- shell ---------- */
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,var(--side),var(--side-2));
+    color:var(--side-ink);display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px;}
+  .brand .mark{width:40px;height:40px;flex:0 0 40px;border-radius:11px;
+    background:linear-gradient(145deg,var(--gold),#8f6a22);display:grid;place-items:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
+  .brand .mark svg{width:22px;height:22px;}
+  .brand .name{font-family:var(--serif);font-size:18px;color:#fff;line-height:1.1;}
+  .brand .name span{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:1.6px;
+    text-transform:uppercase;color:var(--side-faint);margin-top:3px;}
+  .nav{display:flex;flex-direction:column;gap:3px;margin-top:4px;}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;
+    background:transparent;color:var(--side-ink);padding:11px 12px;border-radius:10px;font-size:14.5px;
+    position:relative;transition:background .15s;}
+  .nav button svg{width:18px;height:18px;opacity:.8;flex:0 0 18px;}
+  .nav button:hover{background:rgba(255,255,255,.07);}
+  .nav button.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600;}
+  .nav button.active::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:4px;
+    border-radius:0 4px 4px 0;background:var(--gold);}
+  .nav button.active svg{opacity:1;}
+  .side-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid rgba(255,255,255,.1);
+    display:flex;align-items:center;gap:11px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#201500;
+    display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 34px;}
+  .side-foot .who{font-size:13px;color:#fff;line-height:1.2;}
+  .side-foot .who span{display:block;font-size:11.5px;color:var(--side-faint);}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--bg) 80%, transparent);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;}
+  .topbar .venue{min-width:0;}
+  .topbar .venue h1{font-size:19px;}
+  .topbar .venue p{margin:1px 0 0;font-size:12.5px;color:var(--ink-soft);}
+  .topbar .spacer{flex:1;}
+  .pill-date{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);
+    background:var(--surface);border:1px solid var(--line);padding:8px 13px;border-radius:999px;}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-soft);display:grid;place-items:center;}
+  .icon-btn:hover{color:var(--ink);border-color:var(--ink-faint);}
+  .icon-btn svg{width:18px;height:18px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--brand);color:#fff;
+    padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:transform .08s,filter .15s;}
+  .btn:hover{filter:brightness(1.07);}
+  .btn:active{transform:translateY(1px);}
+  .btn svg{width:17px;height:17px;}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+  .btn.ghost:hover{border-color:var(--ink-faint);}
+
+  .content{padding:26px 28px 48px;max-width:1240px;width:100%;}
+  .view{display:none;animation:fade .3s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+  .eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:30px 0 14px;}
+  .section-head h2{font-size:21px;}
+  .section-head .sub{font-size:13px;color:var(--ink-soft);}
+
+  /* ---------- KPI ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .kpi .label{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;}
+  .kpi .label .dot{width:8px;height:8px;border-radius:3px;background:var(--brand);}
+  .kpi .val{font-family:var(--serif);font-size:30px;margin-top:8px;line-height:1;}
+  .kpi .val small{font-size:14px;color:var(--ink-soft);font-family:var(--sans);}
+  .kpi .delta{font-size:12px;margin-top:7px;color:var(--ok-ink);font-weight:600;}
+  .kpi .delta.flat{color:var(--ink-faint);font-weight:500;}
+
+  /* ---------- panels ---------- */
+  .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;}
+  .panel-head h3{font-size:16px;}
+  .panel-head .link{font-size:12.5px;color:var(--brand-ink);background:none;border:0;font-weight:600;}
+  .panel-head .link:hover{text-decoration:underline;}
+  .panel-body{padding:4px 18px 18px;}
+
+  /* today timeline */
+  .tl-row{display:flex;align-items:center;gap:13px;padding:12px 0;border-top:1px solid var(--line-soft);}
+  .tl-row:first-child{border-top:0;}
+  .tl-time{font-size:12.5px;color:var(--ink-soft);width:62px;flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;}
+  .hall-chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;white-space:nowrap;}
+  .hall-chip .d{width:9px;height:9px;border-radius:3px;}
+  .tl-main{min-width:0;flex:1;}
+  .tl-main .ev{font-size:14px;font-weight:600;}
+  .tl-main .cl{font-size:12.5px;color:var(--ink-soft);}
+  .tl-guests{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;}
+
+  /* occupancy bars */
+  .occ-row{display:grid;grid-template-columns:92px 1fr 42px;align-items:center;gap:12px;padding:9px 0;}
+  .occ-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+  .occ-name .d{width:9px;height:9px;border-radius:3px;}
+  .occ-track{height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden;}
+  .occ-fill{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.2,.7,.3,1);}
+  .occ-pct{font-size:12.5px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+
+  /* revenue chart */
+  .chart{display:flex;align-items:flex-end;gap:14px;height:150px;padding:8px 4px 0;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%;}
+  .bar{width:100%;max-width:38px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--brand),var(--brand-2));transition:height .7s cubic-bezier(.2,.7,.3,1);position:relative;}
+  .bar.cur{background:linear-gradient(180deg,var(--gold),#8f6a22);}
+  .bar-col .m{font-size:11.5px;color:var(--ink-soft);}
+  .bar-col .v{font-size:11px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+
+  /* ---------- hall cards ---------- */
+  .hall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .hall-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .2s,border-color .2s;}
+  .hall-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .hall-card.sel{border-color:var(--hc);box-shadow:0 0 0 2px var(--hc) inset, var(--shadow);}
+  .hall-top{height:84px;position:relative;display:flex;align-items:flex-end;padding:13px 16px;
+    background:linear-gradient(135deg,var(--hc),color-mix(in srgb,var(--hc) 55%,#000));}
+  .hall-top .petal{position:absolute;right:-10px;top:-14px;opacity:.28;}
+  .hall-top .petal svg{width:96px;height:96px;fill:#fff;}
+  .hall-top h3{color:#fff;font-size:21px;text-shadow:0 1px 8px rgba(0,0,0,.25);}
+  .hall-body{padding:14px 16px 16px;}
+  .hall-meta{display:flex;gap:16px;margin-bottom:12px;}
+  .hall-meta .m .k{font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.6px;}
+  .hall-meta .m .v{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;}
+  .status .d{width:8px;height:8px;border-radius:50%;}
+  .status.free{background:var(--ok-bg);color:var(--ok-ink);} .status.free .d{background:var(--ok);}
+  .status.busy{background:var(--hold-bg);color:var(--hold-ink);} .status.busy .d{background:var(--hold);}
+  .hall-next{margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-soft);}
+  .hall-next b{color:var(--ink);font-weight:600;}
+
+  /* ---------- calendar ---------- */
+  .cal-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .cal-head h2{font-size:21px;min-width:210px;}
+  .cal-nav{display:flex;gap:6px;}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:12px;margin-left:auto;}
+  .cal-legend .lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);}
+  .cal-legend .lg .d{width:10px;height:10px;border-radius:3px;}
+  .cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface-2);}
+  .cal-dow div{padding:10px 12px;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+  .cell{min-height:104px;border-top:1px solid var(--line-soft);border-left:1px solid var(--line-soft);padding:7px 8px;position:relative;}
+  .cell:nth-child(7n+1){border-left:0;}
+  .cell.out{background:var(--inset);}
+  .cell .dn{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .cell.out .dn{color:var(--ink-faint);}
+  .cell.today{background:color-mix(in srgb,var(--brand) 8%, var(--surface));}
+  .cell.today .dn{color:var(--brand-ink);font-weight:800;background:var(--brand);color:#fff;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;}
+  .cell.has{cursor:pointer;}
+  .cell.has:hover{background:var(--surface-2);}
+  .cchip{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 6px;border-radius:5px;margin-top:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cmore{font-size:11px;color:var(--ink-soft);margin-top:4px;padding-left:3px;}
+
+  /* ---------- bookings table ---------- */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;}
+  .seg button{border:0;background:transparent;color:var(--ink-soft);font-size:13px;padding:6px 13px;border-radius:7px;font-weight:600;}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
+  .tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow);}
+  table{width:100%;border-collapse:collapse;min-width:720px;}
+  th{text-align:left;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-faint);
+    font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);}
+  td{padding:13px 16px;border-bottom:1px solid var(--line-soft);font-size:13.5px;vertical-align:middle;}
+  tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:var(--surface-2);}
+  td.amt{font-variant-numeric:tabular-nums;font-weight:600;}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;}
+  .tag.conf{background:var(--ok-bg);color:var(--ok-ink);}
+  .tag.hold{background:var(--hold-bg);color:var(--hold-ink);}
+  .cell-hall{display:inline-flex;align-items:center;gap:8px;font-weight:600;}
+  .cell-hall .d{width:10px;height:10px;border-radius:3px;}
+
+  /* ---------- modal ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(14,24,20,.5);backdrop-filter:blur(3px);
+    display:none;align-items:flex-start;justify-content:center;padding:40px 18px;z-index:60;overflow-y:auto;}
+  .backdrop.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--line);border-radius:18px;width:100%;max-width:520px;
+    box-shadow:var(--shadow-lg);animation:pop .22s ease;}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 0;}
+  .modal-head h3{font-size:20px;}
+  .modal-head p{margin:3px 0 0;font-size:12.5px;color:var(--ink-soft);}
+  .modal-body{padding:18px 22px 22px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.3px;}
+  .field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--inset);color:var(--ink);font-size:14px;font-family:inherit;}
+  .field input:focus,.field select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .avail{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:11px 13px;border-radius:10px;margin-bottom:14px;}
+  .avail.ok{background:var(--ok-bg);color:var(--ok-ink);}
+  .avail.no{background:#fbe6e6;color:#a23030;}
+  .avail svg{width:18px;height:18px;flex:0 0 18px;}
+  :root[data-theme="dark"] .avail.no,@media (prefers-color-scheme:dark){.avail.no{background:#2c1717;color:#ec9393;}}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:4px;}
+  .day-ev{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line-soft);}
+  .day-ev:first-child{border-top:0;}
+
+  /* focus */
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px;}
+
+  /* toast */
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:.3s;z-index:80;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast svg{width:18px;height:18px;color:var(--ok);}
+
+  .hamb{display:none;}
+  @media (max-width:1080px){.kpi-grid{grid-template-columns:repeat(3,1fr);} .cols{grid-template-columns:1fr;} .hall-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:860px){
+    .app{flex-direction:column;}
+    .sidebar{width:auto;flex:none;height:auto;position:sticky;top:0;z-index:40;flex-direction:row;align-items:center;padding:12px 16px;}
+    .brand{padding:0;flex:1;}
+    .nav{flex-direction:row;overflow-x:auto;gap:2px;margin:0;}
+    .nav button{padding:9px 11px;white-space:nowrap;}
+    .nav button span{display:none;}
+    .nav button.active::before{display:none;}
+    .side-foot{display:none;}
+    .content{padding:18px 16px 40px;}
+    .topbar{padding:14px 16px;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .hall-grid{grid-template-columns:1fr;}
+    .cell{min-height:72px;}
+    .pill-date{display:none;}
+  }
+</style>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2C9 6 4 7 4 12a8 8 0 0 0 16 0c0-5-5-6-8-10Z" fill="#2a1d05"/><path d="M12 5.5C10 8.3 6.8 9.2 6.8 12a5.2 5.2 0 0 0 10.4 0c0-2.8-3.2-3.7-5.2-6.5Z" fill="#fff" opacity=".9"/></svg>
+      </div>
+      <div class="name">Marquee&nbsp;Manager<span>Venue Suite</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="dashboard" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+      <button data-view="halls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6"/></svg><span>Halls</span></button>
+      <button data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg><span>Calendar</span></button>
+      <button data-view="bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="4" cy="5" r="0.6" fill="currentColor"/></svg><span>Bookings</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="avatar">SM</div>
+      <div class="who">Shahbaz Malik<span>Owner · Manager</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="venue">
+        <h1>Shalimar Grand Marquee</h1>
+        <p>Canal Road, Lahore · 6 event halls</p>
+      </div>
+      <div class="spacer"></div>
+      <div class="pill-date" id="todayPill"></div>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      </button>
+      <button class="btn" id="newBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New Booking</button>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="eyebrow">Overview</div>
+        <div class="section-head" style="margin-top:6px;">
+          <h2 id="greeting">Good evening, Shahbaz</h2>
+          <div class="sub" id="dashSub"></div>
+        </div>
+        <div class="kpi-grid" id="kpis"></div>
+
+        <div class="cols" style="margin-top:22px;">
+          <div class="panel">
+            <div class="panel-head"><h3>Today's events</h3><button class="link" data-goto="calendar">Open calendar →</button></div>
+            <div class="panel-body" id="todayList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Hall occupancy · this month</h3></div>
+            <div class="panel-body" id="occList"></div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:18px;grid-template-columns:1fr 1fr;">
+          <div class="panel">
+            <div class="panel-head"><h3>Revenue · last 6 months</h3><span class="sub" id="revTotal"></span></div>
+            <div class="panel-body"><div class="chart" id="revChart"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Upcoming bookings</h3><button class="link" data-goto="bookings">View all →</button></div>
+            <div class="panel-body" id="upcoming"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALLS -->
+      <section class="view" id="view-halls">
+        <div class="eyebrow">Your venue</div>
+        <div class="section-head" style="margin-top:6px;">
+          <h2>6 event halls</h2>
+          <div class="sub">Tap a hall to see its upcoming schedule</div>
+        </div>
+        <div class="hall-grid" id="hallGrid"></div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar">
+        <div class="eyebrow">Availability</div>
+        <div class="cal-head" style="margin-top:10px;">
+          <h2 id="calTitle"></h2>
+          <div class="cal-nav">
+            <button class="icon-btn" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="icon-btn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <div class="cal-legend" id="calLegend"></div>
+        </div>
+        <div class="cal">
+          <div class="cal-dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section class="view" id="view-bookings">
+        <div class="eyebrow">Ledger</div>
+        <div class="section-head" style="margin-top:6px;"><h2>All bookings</h2><div class="sub" id="bkCount"></div></div>
+        <div class="toolbar">
+          <div class="seg" id="bkFilter">
+            <button data-f="all" class="on">All</button>
+            <button data-f="confirmed">Confirmed</button>
+            <button data-f="hold">On hold</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr>
+            <th>Date</th><th>Hall</th><th>Event</th><th>Client</th><th>Guests</th><th>Amount</th><th>Advance</th><th>Status</th>
+          </tr></thead><tbody id="bkBody"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TODAY = new Date(2026,11,25);          // demo "today"
+  var ISO = function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  var TODAY_ISO = ISO(TODAY);
+
+  var HALLS = [
+    {name:'Jasmine', cap:500, color:'#C79A3A', blurb:'Classic golden hall'},
+    {name:'Rose',    cap:350, color:'#C64B6E', blurb:'Intimate & romantic'},
+    {name:'Lily',    cap:250, color:'#4E8D6E', blurb:'Garden-side hall'},
+    {name:'Orchid',  cap:600, color:'#7E5BB5', blurb:'Premium ballroom'},
+    {name:'Tulip',   cap:200, color:'#D9673B', blurb:'Cosy function room'},
+    {name:'Lotus',   cap:800, color:'#CF6598', blurb:'The grand hall'}
+  ];
+  var HC = {}; HALLS.forEach(function(h){HC[h.name]=h.color;});
+
+  // seed bookings (Dec 2026 / Jan 2027). amount & advance in PKR.
+  var BK = [
+    {d:'2026-12-25',h:'Jasmine',e:'Walima',c:'Ahsan & Zoya',g:450,a:720000,adv:400000,s:'confirmed',t:'7:30 PM'},
+    {d:'2026-12-25',h:'Orchid', e:'Corporate Dinner',c:'NetSol Technologies',g:520,a:980000,adv:980000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-25',h:'Rose',   e:'Mehndi',c:'Fatima & Daniyal',g:300,a:460000,adv:200000,s:'confirmed',t:'6:00 PM'},
+    {d:'2026-12-26',h:'Lotus',  e:'Baraat',c:'Malik Family',g:750,a:1250000,adv:600000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-26',h:'Lily',   e:'Nikkah',c:'Hamza & Ayesha',g:220,a:340000,adv:150000,s:'confirmed',t:'5:00 PM'},
+    {d:'2026-12-27',h:'Jasmine',e:'Mehndi',c:'Usman & Maria',g:400,a:600000,adv:250000,s:'confirmed',t:'6:30 PM'},
+    {d:'2026-12-27',h:'Tulip',  e:'Birthday',c:'Sheikh Family',g:150,a:190000,adv:90000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-28',h:'Orchid', e:'Walima',c:'Bilal & Hira',g:560,a:890000,adv:0,s:'hold',t:'8:00 PM'},
+    {d:'2026-12-29',h:'Rose',   e:'Engagement',c:'Rizwan & Sana',g:280,a:420000,adv:200000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-30',h:'Lotus',  e:'Baraat',c:'Chaudhry Family',g:800,a:1350000,adv:700000,s:'confirmed',t:'8:30 PM'},
+    {d:'2026-12-31',h:'Orchid', e:'New Year Gala',c:'Gymkhana Club',g:600,a:1500000,adv:1500000,s:'confirmed',t:'9:00 PM'},
+    {d:'2026-12-31',h:'Jasmine',e:'Walima',c:'Taimoor & Eshaal',g:480,a:760000,adv:400000,s:'confirmed',t:'7:30 PM'},
+    {d:'2026-12-20',h:'Lily',   e:'Nikkah',c:'Hassan & Noor',g:210,a:330000,adv:330000,s:'confirmed',t:'5:30 PM'},
+    {d:'2026-12-21',h:'Jasmine',e:'Mehndi',c:'Arslan & Mahnoor',g:420,a:610000,adv:300000,s:'confirmed',t:'6:00 PM'},
+    {d:'2026-12-22',h:'Lotus',  e:'Corporate Dinner',c:'Systems Ltd',g:700,a:1100000,adv:1100000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-23',h:'Rose',   e:'Birthday',c:'Qureshi Family',g:260,a:360000,adv:150000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-18',h:'Orchid', e:'Walima',c:'Zeeshan & Iqra',g:550,a:870000,adv:870000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-14',h:'Tulip',  e:'Aqeeqah',c:'Farhan Family',g:140,a:175000,adv:175000,s:'confirmed',t:'1:00 PM'},
+    {d:'2026-12-12',h:'Lotus',  e:'Baraat',c:'Butt Family',g:780,a:1300000,adv:1300000,s:'confirmed',t:'8:30 PM'},
+    {d:'2027-01-03',h:'Jasmine',e:'Walima',c:'Saad & Komal',g:460,a:740000,adv:350000,s:'confirmed',t:'7:30 PM'},
+    {d:'2027-01-04',h:'Orchid', e:'Mehndi',c:'Haris & Laiba',g:580,a:900000,adv:0,s:'hold',t:'6:30 PM'},
+    {d:'2027-01-05',h:'Rose',   e:'Nikkah',c:'Umar & Zara',g:300,a:470000,adv:200000,s:'confirmed',t:'5:00 PM'},
+    {d:'2027-01-10',h:'Lotus',  e:'Baraat',c:'Dar Family',g:820,a:1400000,adv:700000,s:'confirmed',t:'8:00 PM'},
+    {d:'2027-01-11',h:'Lily',   e:'Engagement',c:'Abdullah & Mishal',g:230,a:350000,adv:150000,s:'confirmed',t:'7:00 PM'},
+    {d:'2027-01-17',h:'Jasmine',e:'Mehndi',c:'Waleed & Anaya',g:430,a:640000,adv:300000,s:'hold',t:'6:00 PM'},
+    {d:'2027-01-24',h:'Orchid', e:'Walima',c:'Shahzaib & Rania',g:600,a:950000,adv:500000,s:'confirmed',t:'8:00 PM'}
+  ];
+  var REV = [{m:'Jul',v:3.1},{m:'Aug',v:2.6},{m:'Sep',v:4.2},{m:'Oct',v:5.1},{m:'Nov',v:4.7},{m:'Dec',v:6.3}]; // crore? no → in millions... use Lac-scaled below
+
+  // ---------- helpers ----------
+  var $=function(s,r){return (r||document).querySelector(s);};
+  var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+  var rs=function(n){return 'Rs '+Math.round(n).toLocaleString('en-US');};
+  var lac=function(n){var l=n/100000;return 'Rs '+(l>=100?(l/100).toFixed(1)+' Cr':(l.toFixed(l>=10?0:1))+' Lac');};
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DOWL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var fmtD=function(iso){var p=iso.split('-');return parseInt(p[2],10)+' '+MON[parseInt(p[1],10)-1];};
+  var dowOf=function(iso){var p=iso.split('-');return DOWL[new Date(p[0],p[1]-1,p[2]).getDay()];};
+  function hallChip(h){return '<span class="hall-chip" style="background:'+HC[h]+'22;color:'+HC[h]+'"><span class="d" style="background:'+HC[h]+'"></span>'+h+'</span>';}
+
+  // ---------- dashboard ----------
+  function renderKPIs(){
+    var todays=BK.filter(function(b){return b.d===TODAY_ISO;});
+    var up=BK.filter(function(b){var dd=new Date(b.d);return dd>=TODAY && (dd-TODAY)/864e5<=30;});
+    var monthBk=BK.filter(function(b){return b.d.indexOf('2026-12')===0;});
+    var rev=monthBk.filter(function(b){return b.s==='confirmed';}).reduce(function(s,b){return s+b.a;},0);
+    var bookedDays={}; monthBk.forEach(function(b){bookedDays[b.d]=1;});
+    var occ=Math.round(Object.keys(bookedDays).length/31*100);
+    var data=[
+      {l:'Event halls',v:'6',d:'Jasmine · Rose · Lily +3',flat:1},
+      {l:'Events today',v:String(todays.length),d:todays.length+' halls in use tonight'},
+      {l:'Next 30 days',v:String(up.length),d:'bookings scheduled'},
+      {l:'Occupancy · Dec',v:occ+'<small>%</small>',d:'+14% vs last month'},
+      {l:'Revenue · Dec',v:lac(rev),d:'+32% vs Nov'}
+    ];
+    var g=$('#kpis');g.innerHTML='';
+    data.forEach(function(k){
+      g.appendChild(el('div','kpi',
+        '<div class="label"><span class="dot"></span>'+k.l+'</div>'+
+        '<div class="val num">'+k.v+'</div>'+
+        '<div class="delta'+(k.flat?' flat':'')+'">'+(k.flat?'':'▲ ')+k.d+'</div>'));
+    });
+    $('#dashSub').textContent = todays.length+' events today · '+up.length+' upcoming this month';
+    $('#greeting').textContent='Good evening, Shahbaz';
+  }
+  function renderToday(){
+    var box=$('#todayList');box.innerHTML='';
+    var t=BK.filter(function(b){return b.d===TODAY_ISO;}).sort(function(a,b){return a.t.localeCompare(b.t);});
+    if(!t.length){box.innerHTML='<p style="color:var(--ink-soft);font-size:14px;padding:12px 0;">No events scheduled today.</p>';return;}
+    t.forEach(function(b){
+      box.appendChild(el('div','tl-row',
+        '<div class="tl-time">'+b.t+'</div>'+
+        hallChip(b.h)+
+        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+'</div></div>'+
+        '<div class="tl-guests">'+b.g+' guests</div>'));
+    });
+  }
+  function renderOcc(){
+    var box=$('#occList');box.innerHTML='';
+    HALLS.forEach(function(h){
+      var days={}; BK.forEach(function(b){if(b.h===h.name&&b.d.indexOf('2026-12')===0)days[b.d]=1;});
+      var pct=Math.round(Object.keys(days).length/31*100);
+      box.appendChild(el('div','occ-row',
+        '<div class="occ-name"><span class="d" style="background:'+h.color+'"></span>'+h.name+'</div>'+
+        '<div class="occ-track"><div class="occ-fill" style="width:0;background:'+h.color+'" data-w="'+pct+'"></div></div>'+
+        '<div class="occ-pct num">'+pct+'%</div>'));
+    });
+    requestAnimationFrame(function(){setTimeout(function(){
+      Array.prototype.forEach.call(box.querySelectorAll('.occ-fill'),function(f){f.style.width=f.getAttribute('data-w')+'%';});},60);});
+  }
+  function renderRev(){
+    var box=$('#revChart');box.innerHTML='';
+    var max=Math.max.apply(null,REV.map(function(r){return r.v;}));
+    REV.forEach(function(r,i){
+      var col=el('div','bar-col',
+        '<div class="v num">'+r.v.toFixed(1)+'M</div>'+
+        '<div class="bar'+(i===REV.length-1?' cur':'')+'" style="height:0" data-h="'+(r.v/max*100)+'"></div>'+
+        '<div class="m">'+r.m+'</div>');
+      box.appendChild(col);
+    });
+    $('#revTotal').textContent='Total Rs 2.6 Cr';
+    requestAnimationFrame(function(){setTimeout(function(){
+      Array.prototype.forEach.call(box.querySelectorAll('.bar'),function(b){b.style.height=b.getAttribute('data-h')+'%';});},60);});
+  }
+  function renderUpcoming(){
+    var box=$('#upcoming');box.innerHTML='';
+    var up=BK.filter(function(b){return new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d)||a.t.localeCompare(b.t);}).slice(0,5);
+    up.forEach(function(b){
+      box.appendChild(el('div','tl-row',
+        '<div class="tl-time">'+dowOf(b.d)+' '+fmtD(b.d)+'</div>'+
+        hallChip(b.h)+
+        '<div class="tl-main"><div class="ev">'+b.e+' · '+b.c+'</div></div>'+
+        '<div class="tl-guests">'+(b.s==='hold'?'<span class="tag hold">On hold</span>':rs(b.a)) +'</div>'));
+    });
+  }
+
+  // ---------- halls ----------
+  var selHall=null;
+  function renderHalls(){
+    var g=$('#hallGrid');g.innerHTML='';
+    HALLS.forEach(function(h){
+      var busy=BK.some(function(b){return b.h===h.name&&b.d===TODAY_ISO;});
+      var next=BK.filter(function(b){return b.h===h.name&&new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);})[0];
+      var cnt=BK.filter(function(b){return b.h===h.name&&b.d.indexOf('2026-12')===0;}).length;
+      var card=el('div','hall-card'+(selHall===h.name?' sel':''),
+        '<div class="hall-top" style="--hc:'+h.color+'"><div class="petal"><svg viewBox="0 0 24 24"><path d="M12 2C9 6 4 7 4 12a8 8 0 0 0 16 0c0-5-5-6-8-10Z"/></svg></div><h3>'+h.name+' Hall</h3></div>'+
+        '<div class="hall-body">'+
+          '<div class="hall-meta">'+
+            '<div class="m"><div class="k">Capacity</div><div class="v num">'+h.cap+'</div></div>'+
+            '<div class="m"><div class="k">Dec bookings</div><div class="v num">'+cnt+'</div></div>'+
+            '<div class="m" style="margin-left:auto;align-self:center">'+
+              (busy?'<span class="status busy"><span class="d"></span>Booked today</span>':'<span class="status free"><span class="d"></span>Free today</span>')+
+            '</div>'+
+          '</div>'+
+          '<div class="hall-next">'+(next?'Next: <b>'+next.e+'</b> · '+next.c+' · '+dowOf(next.d)+' '+fmtD(next.d):'No upcoming bookings')+'</div>'+
+        '</div>');
+      card.style.setProperty('--hc',h.color);
+      card.addEventListener('click',function(){selHall=(selHall===h.name?null:h.name);renderHalls();if(selHall)openHallSchedule(h);});
+      g.appendChild(card);
+    });
+  }
+  function openHallSchedule(h){
+    var list=BK.filter(function(b){return b.h===h.name&&new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);});
+    var rows=list.length?list.map(function(b){
+      return '<div class="day-ev"><div class="tl-time">'+dowOf(b.d)+'<br>'+fmtD(b.d)+'</div>'+
+        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+' · '+b.g+' guests · '+b.t+'</div></div>'+
+        (b.s==='hold'?'<span class="tag hold">Hold</span>':'<span class="tag conf">Confirmed</span>')+'</div>';
+    }).join(''):'<p style="color:var(--ink-soft)">No upcoming bookings for this hall.</p>';
+    openModal(
+      '<div class="modal-head" style="border-bottom:3px solid '+h.color+';padding-bottom:16px;margin:0 22px;padding-left:0;padding-right:0;">'+
+        '<div><h3>'+h.name+' Hall</h3><p>Capacity '+h.cap+' guests · '+h.blurb+'</p></div>'+
+        closeX()+'</div>'+
+      '<div class="modal-body">'+rows+'</div>');
+  }
+
+  // ---------- calendar ----------
+  var calCur=new Date(2026,11,1);
+  function renderCalendar(){
+    var y=calCur.getFullYear(),m=calCur.getMonth();
+    $('#calTitle').textContent=['January','February','March','April','May','June','July','August','September','October','November','December'][m]+' '+y;
+    var lg=$('#calLegend');lg.innerHTML='';
+    HALLS.forEach(function(h){lg.appendChild(el('span','lg','<span class="d" style="background:'+h.color+'"></span>'+h.name));});
+    var byDate={};BK.forEach(function(b){(byDate[b.d]=byDate[b.d]||[]).push(b);});
+    var first=new Date(y,m,1), offset=(first.getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), prevDim=new Date(y,m,0).getDate();
+    var grid=$('#calGrid');grid.innerHTML='';
+    var cells=[];
+    for(var i=0;i<offset;i++)cells.push({out:1,n:prevDim-offset+1+i});
+    for(var d=1;d<=dim;d++)cells.push({n:d,iso:ISO(new Date(y,m,d))});
+    while(cells.length%7!==0||cells.length<35)cells.push({out:1,n:cells.length-offset-dim+1});
+    cells.forEach(function(c){
+      var evs=c.iso?(byDate[c.iso]||[]):[];
+      var cell=el('div','cell'+(c.out?' out':'')+(c.iso===TODAY_ISO?' today':'')+(evs.length?' has':''));
+      var inner='<div class="dn num">'+c.n+'</div>';
+      evs.slice(0,2).forEach(function(b){inner+='<div class="cchip" style="background:'+HC[b.h]+'" title="'+b.h+' — '+b.e+', '+b.c+'">'+b.e+'</div>';});
+      if(evs.length>2)inner+='<div class="cmore">+'+(evs.length-2)+' more</div>';
+      cell.innerHTML=inner;
+      if(evs.length)cell.addEventListener('click',function(){openDay(c.iso,evs);});
+      grid.appendChild(cell);
+    });
+  }
+  function openDay(iso,evs){
+    var rows=evs.sort(function(a,b){return a.t.localeCompare(b.t);}).map(function(b){
+      return '<div class="day-ev">'+hallChip(b.h)+
+        '<div class="tl-main"><div class="ev">'+b.e+' · '+b.t+'</div><div class="cl">'+b.c+' · '+b.g+' guests</div></div>'+
+        '<div class="tl-guests num">'+rs(b.a)+'</div></div>';
+    }).join('');
+    openModal('<div class="modal-head"><div><h3>'+dowOf(iso)+', '+fmtD(iso)+' '+iso.split('-')[0]+'</h3><p>'+evs.length+' event'+(evs.length>1?'s':'')+' booked</p></div>'+closeX()+'</div><div class="modal-body">'+rows+'</div>');
+  }
+
+  // ---------- bookings table ----------
+  var bkF='all';
+  function renderBookings(){
+    var body=$('#bkBody');body.innerHTML='';
+    var list=BK.slice().sort(function(a,b){return a.d.localeCompare(b.d)||a.t.localeCompare(b.t);});
+    if(bkF!=='all')list=list.filter(function(b){return b.s===bkF;});
+    list.forEach(function(b){
+      var tr=el('tr',null,
+        '<td class="num">'+dowOf(b.d)+' '+fmtD(b.d)+'</td>'+
+        '<td><span class="cell-hall"><span class="d" style="background:'+HC[b.h]+'"></span>'+b.h+'</span></td>'+
+        '<td>'+b.e+'</td><td>'+b.c+'</td><td class="num">'+b.g+'</td>'+
+        '<td class="amt">'+rs(b.a)+'</td>'+
+        '<td class="amt" style="color:var(--ink-soft)">'+(b.adv?rs(b.adv):'—')+'</td>'+
+        '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>');
+      body.appendChild(tr);
+    });
+    $('#bkCount').textContent=list.length+' records';
+  }
+
+  // ---------- modal / new booking ----------
+  function closeX(){return '<button class="icon-btn" onclick="__closeModal()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
+  function openModal(html){$('#modal').innerHTML=html;$('#backdrop').classList.add('open');}
+  window.__closeModal=function(){$('#backdrop').classList.remove('open');};
+  $('#backdrop').addEventListener('click',function(e){if(e.target===this)__closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')__closeModal();});
+
+  function openNew(){
+    openModal(
+      '<div class="modal-head"><div><h3>New booking</h3><p>Check availability & reserve a hall in seconds</p></div>'+closeX()+'</div>'+
+      '<div class="modal-body">'+
+        '<div class="row2">'+
+          '<div class="field"><label>Hall</label><select id="f-hall">'+HALLS.map(function(h){return '<option value="'+h.name+'">'+h.name+' — '+h.cap+' guests</option>';}).join('')+'</select></div>'+
+          '<div class="field"><label>Event date</label><input type="date" id="f-date" value="'+TODAY_ISO+'" min="2026-12-01" max="2027-03-31"></div>'+
+        '</div>'+
+        '<div class="avail" id="f-avail"></div>'+
+        '<div class="row2">'+
+          '<div class="field"><label>Function</label><select id="f-event"><option>Walima</option><option>Baraat</option><option>Mehndi</option><option>Nikkah</option><option>Engagement</option><option>Birthday</option><option>Corporate Dinner</option><option>Aqeeqah</option></select></div>'+
+          '<div class="field"><label>Expected guests</label><input type="number" id="f-guests" value="350" min="10"></div>'+
+        '</div>'+
+        '<div class="row2">'+
+          '<div class="field"><label>Client name</label><input type="text" id="f-client" placeholder="e.g. Imran & Sadia"></div>'+
+          '<div class="field"><label>Package amount (Rs)</label><input type="number" id="f-amt" value="650000" min="0" step="10000"></div>'+
+        '</div>'+
+        '<div class="modal-foot"><button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="f-save">Confirm booking</button></div>'+
+      '</div>');
+    var chk=function(){
+      var h=$('#f-hall').value,d=$('#f-date').value,box=$('#f-avail');
+      var clash=BK.filter(function(b){return b.h===h&&b.d===d;});
+      if(clash.length){
+        box.className='avail no';
+        box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> '+h+' is already booked on '+fmtD(d)+' ('+clash[0].e+' — '+clash[0].c+')';
+        return false;
+      }
+      box.className='avail ok';
+      box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg> '+h+' Hall is available on '+dowOf(d)+', '+fmtD(d);
+      return true;
+    };
+    $('#f-hall').addEventListener('change',chk);
+    $('#f-date').addEventListener('change',chk);
+    chk();
+    $('#f-save').addEventListener('click',function(){
+      if(!chk()){toast('That hall is already booked — pick another hall or date',1);return;}
+      var client=$('#f-client').value.trim()||'New client';
+      var nb={d:$('#f-date').value,h:$('#f-hall').value,e:$('#f-event').value,c:client,
+        g:parseInt($('#f-guests').value,10)||100,a:parseInt($('#f-amt').value,10)||0,adv:0,s:'confirmed',t:'7:30 PM'};
+      BK.push(nb);
+      __closeModal();
+      renderAll();
+      toast(nb.h+' Hall booked for '+client+' on '+fmtD(nb.d));
+    });
+  }
+
+  // ---------- toast ----------
+  var toT;
+  function toast(msg,warn){
+    var t=$('#toast');
+    t.innerHTML=(warn?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>')+'<span>'+msg+'</span>';
+    t.classList.add('show');clearTimeout(toT);toT=setTimeout(function(){t.classList.remove('show');},3200);
+  }
+
+  // ---------- nav / theme ----------
+  function switchView(v){
+    Array.prototype.forEach.call(document.querySelectorAll('.view'),function(s){s.classList.toggle('active',s.id==='view-'+v);});
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('active',b.getAttribute('data-view')===v);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('#nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)switchView(b.getAttribute('data-view'));});
+  document.addEventListener('click',function(e){var g=e.target.closest('[data-goto]');if(g)switchView(g.getAttribute('data-goto'));});
+  $('#newBtn').addEventListener('click',openNew);
+  $('#calPrev').addEventListener('click',function(){calCur.setMonth(calCur.getMonth()-1);renderCalendar();});
+  $('#calNext').addEventListener('click',function(){calCur.setMonth(calCur.getMonth()+1);renderCalendar();});
+  $('#bkFilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    bkF=b.getAttribute('data-f');Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('on',c===b);});renderBookings();});
+
+  var themed=null;
+  $('#themeBtn').addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    if(!cur)cur=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+    themed=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',themed);
+  });
+
+  // ---------- init ----------
+  function renderAll(){renderKPIs();renderToday();renderOcc();renderRev();renderUpcoming();renderHalls();renderCalendar();renderBookings();}
+  $('#todayPill').innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg> Fri, 25 December 2026';
+  renderAll();
+})();
+</script>

@@ -1,0 +1,22 @@
+# ── Secrets — NEVER commit (repo is public) ──────────────
+docs/deployment.md
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# ── Dependencies / build ─────────────────────────────────
+node_modules/
+dist/
+build/
+.cache/
+
+# ── Editor / OS ──────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── Tooling ──────────────────────────────────────────────
+.claude/
