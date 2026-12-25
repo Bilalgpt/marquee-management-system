@@ -1,5 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C473A">
 <title>Marquee Manager — Venue Booking Demo</title>
-<style>
+<style id="app-style">
   :root{
     --bg:#F7F4EE; --surface:#FFFFFF; --surface-2:#F1ECE1; --inset:#FBF9F4;
     --ink:#1E2420; --ink-soft:#5C665E; --ink-faint:#8A938B;
@@ -342,6 +348,22 @@
     .pill-date{display:none;}
   }
 
+  /* ---------- mobile: bookings table becomes cards ---------- */
+  @media (max-width:760px){
+    .tbl-wrap{border:0;background:transparent;box-shadow:none;overflow:visible;}
+    table{min-width:0;width:100%;}
+    table thead{display:none;}
+    table tbody,table tr,table td{display:block;width:100%;}
+    table tr{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;padding:4px 14px;}
+    tbody tr:hover{background:var(--surface);}
+    table td{border:0;border-bottom:1px solid var(--line-soft);padding:11px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:right;}
+    table tr td:last-child{border-bottom:0;}
+    table td::before{content:attr(data-label);font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-faint);font-weight:700;text-align:left;flex:0 0 auto;}
+    .note-cell,.note-cell .note-text{max-width:100%;white-space:normal;}
+    .note-cell .note-text{text-align:right;}
+    .content{padding:16px 12px 40px;}
+  }
+
   /* ---------- chat assistant ---------- */
   .chat-fab{position:fixed;right:22px;bottom:22px;z-index:50;display:inline-flex;align-items:center;gap:10px;
     background:var(--brand);color:#fff;border:0;padding:13px 18px 13px 15px;border-radius:999px;font-weight:600;font-size:14px;
@@ -383,6 +405,8 @@
   .chat-send svg{width:18px;height:18px;}
   @media (max-width:860px){.chat-panel{right:8px;left:8px;bottom:8px;width:auto;max-width:none;height:72vh;}.chat-fab{right:14px;bottom:14px;}}
 </style>
+</head>
+<body>
 
 <div class="app">
   <aside class="sidebar">
@@ -796,18 +820,18 @@
       var rem=b.a-b.adv;
       var pay=rem<=0?'<span class="tag paid">Paid in full</span>':(b.adv>0?'<span class="tag due">Partial</span>':'<span class="tag due">Unpaid</span>');
       var tr=el('tr',null,
-        '<td class="num">'+dowOf(b.d)+' '+fmtD(b.d)+'</td>'+
-        '<td><span class="cell-hall"><span class="d" style="background:'+HC[b.h]+'"></span>'+b.h+'</span></td>'+
-        '<td>'+b.e+'</td><td>'+b.c+'</td>'+
-        '<td class="num" style="color:var(--ink-soft);white-space:nowrap">'+(b.ph||'—')+'</td>'+
-        '<td class="num">'+b.g+'</td>'+
-        '<td class="amt">'+rs(b.a)+'</td>'+
-        '<td class="amt" style="color:var(--ok-ink)">'+(b.adv?rs(b.adv):'—')+'</td>'+
-        '<td class="amt" style="color:'+(rem>0?'var(--hold-ink)':'var(--ink-faint)')+'">'+(rem>0?rs(rem):'—')+'</td>'+
-        '<td>'+pay+'</td>'+
-        '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>'+
-        '<td class="note-cell">'+(b.notes?'<span class="note-text" data-note="'+b.id+'" title="'+esc(b.notes)+'">📝 '+esc(b.notes)+'</span>':'<button class="note-add" data-note="'+b.id+'">+ Add note</button>')+'</td>'+
-        '<td>'+(rem>0?'<button class="pay-btn" data-id="'+b.id+'">Record payment</button>':'<span class="paid-mark">✓ Cleared</span>')+'</td>');
+        '<td class="num" data-label="Date">'+dowOf(b.d)+' '+fmtD(b.d)+'</td>'+
+        '<td data-label="Hall"><span class="cell-hall"><span class="d" style="background:'+HC[b.h]+'"></span>'+b.h+'</span></td>'+
+        '<td data-label="Event">'+b.e+'</td><td data-label="Client">'+b.c+'</td>'+
+        '<td class="num" data-label="Contact" style="color:var(--ink-soft);white-space:nowrap">'+(b.ph||'—')+'</td>'+
+        '<td class="num" data-label="Guests">'+b.g+'</td>'+
+        '<td class="amt" data-label="Total">'+rs(b.a)+'</td>'+
+        '<td class="amt" data-label="Advance paid" style="color:var(--ok-ink)">'+(b.adv?rs(b.adv):'—')+'</td>'+
+        '<td class="amt" data-label="Remaining" style="color:'+(rem>0?'var(--hold-ink)':'var(--ink-faint)')+'">'+(rem>0?rs(rem):'—')+'</td>'+
+        '<td data-label="Payment">'+pay+'</td>'+
+        '<td data-label="Status">'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>'+
+        '<td class="note-cell" data-label="Notes">'+(b.notes?'<span class="note-text" data-note="'+b.id+'" title="'+esc(b.notes)+'">📝 '+esc(b.notes)+'</span>':'<button class="note-add" data-note="'+b.id+'">+ Add note</button>')+'</td>'+
+        '<td data-label="Action">'+(rem>0?'<button class="pay-btn" data-id="'+b.id+'">Record payment</button>':'<span class="paid-mark">✓ Cleared</span>')+'</td>');
       tr.setAttribute('data-id',b.id);tr.style.cursor='pointer';
       body.appendChild(tr);
     });
@@ -1174,3 +1198,5 @@
   renderSuggest();
 })();
 </script>
+</body>
+</html>
