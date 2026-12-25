@@ -1,5 +1,6 @@
 # ── Secrets — NEVER commit (repo is public) ──────────────
 docs/deployment.md
+docs/credentials.md
 .env
 .env.*
 *.pem

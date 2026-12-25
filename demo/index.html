@@ -289,6 +289,47 @@
     .cell{min-height:72px;}
     .pill-date{display:none;}
   }
+
+  /* ---------- chat assistant ---------- */
+  .chat-fab{position:fixed;right:22px;bottom:22px;z-index:50;display:inline-flex;align-items:center;gap:10px;
+    background:var(--brand);color:#fff;border:0;padding:13px 18px 13px 15px;border-radius:999px;font-weight:600;font-size:14px;
+    box-shadow:var(--shadow-lg);transition:transform .15s,filter .15s;}
+  .chat-fab:hover{filter:brightness(1.08);transform:translateY(-2px);}
+  .chat-fab svg{width:20px;height:20px;}
+  .chat-fab.hide{display:none;}
+  .chat-panel{position:fixed;right:22px;bottom:22px;z-index:56;width:376px;max-width:calc(100vw - 28px);
+    height:564px;max-height:calc(100vh - 44px);background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;
+    opacity:0;transform:translateY(18px) scale(.98);pointer-events:none;transition:.22s;}
+  .chat-panel.open{opacity:1;transform:none;pointer-events:auto;}
+  .chat-top{display:flex;align-items:center;gap:11px;padding:15px 16px;background:linear-gradient(135deg,var(--side),var(--side-2));color:#fff;}
+  .chat-top .ava{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--gold),#8f6a22);display:grid;place-items:center;flex:0 0 38px;}
+  .chat-top .ava svg{width:20px;height:20px;}
+  .chat-top h4{font-family:var(--serif);font-size:16px;line-height:1.1;color:#fff;font-weight:600;}
+  .chat-top p{margin:2px 0 0;font-size:11.5px;color:var(--side-faint);}
+  .chat-top .x{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;}
+  .chat-top .x:hover{background:rgba(255,255,255,.24);}
+  .chat-top .x svg{width:16px;height:16px;}
+  .chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--inset);}
+  .msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;}
+  .msg.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px;}
+  .msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px;}
+  .msg.err{align-self:flex-start;background:#fbe6e6;color:#a23030;border:0;}
+  .chat-suggest{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px;background:var(--inset);}
+  .chat-suggest button{background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);font-size:12px;padding:7px 11px;border-radius:999px;text-align:left;}
+  .chat-suggest button:hover{border-color:var(--brand);color:var(--brand-ink);}
+  .typing{display:inline-flex;gap:4px;align-items:center;padding:2px 0;}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--ink-faint);animation:blink 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,60%,100%{opacity:.25;}30%{opacity:1;}}
+  .chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--surface);align-items:flex-end;}
+  .chat-input textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13.5px;background:var(--inset);color:var(--ink);max-height:96px;line-height:1.4;}
+  .chat-input textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand);}
+  .chat-send{flex:0 0 40px;width:40px;height:40px;border-radius:11px;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;}
+  .chat-send:hover{filter:brightness(1.08);}
+  .chat-send:disabled{opacity:.5;cursor:not-allowed;}
+  .chat-send svg{width:18px;height:18px;}
+  @media (max-width:860px){.chat-panel{right:8px;left:8px;bottom:8px;width:auto;max-width:none;height:72vh;}.chat-fab{right:14px;bottom:14px;}}
 </style>
 
 <div class="app">
@@ -408,6 +449,24 @@
 
 <div class="backdrop" id="backdrop"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+
+<button class="chat-fab" id="chatFab" aria-label="Open assistant">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+  Ask Assistant
+</button>
+<section class="chat-panel" id="chatPanel" aria-label="Marquee assistant">
+  <div class="chat-top">
+    <div class="ava"><svg viewBox="0 0 24 24"><path d="M12 2C9 6 4 7 4 12a8 8 0 0 0 16 0c0-5-5-6-8-10Z" fill="#2a1d05"/><path d="M12 5.5C10 8.3 6.8 9.2 6.8 12a5.2 5.2 0 0 0 10.4 0c0-2.8-3.2-3.7-5.2-6.5Z" fill="#fff" opacity=".92"/></svg></div>
+    <div><h4>Marquee Assistant</h4><p>Booking &amp; event helper</p></div>
+    <button class="x" id="chatClose" aria-label="Close assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-suggest" id="chatSuggest"></div>
+  <div class="chat-input">
+    <textarea id="chatText" rows="1" placeholder="Ask about halls, availability, pricing…"></textarea>
+    <button class="chat-send" id="chatSend" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 16-3-7-7-1Z"/></svg></button>
+  </div>
+</section>
 
 <script>
 (function(){
@@ -723,5 +782,75 @@
   function renderAll(){renderKPIs();renderToday();renderOcc();renderRev();renderUpcoming();renderHalls();renderCalendar();renderBookings();}
   $('#todayPill').innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg> Fri, 25 December 2026';
   renderAll();
+
+  // expose a compact, live venue summary for the chat assistant
+  window.__demoContext=function(){
+    var halls=HALLS.map(function(h){return h.name+' (cap '+h.cap+')';}).join(', ');
+    var today=BK.filter(function(b){return b.d===TODAY_ISO;}).map(function(b){return b.h+': '+b.e+' for '+b.c+', '+b.g+' guests, '+b.t;});
+    var upcoming=BK.filter(function(b){return new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);}).slice(0,12)
+      .map(function(b){return fmtD(b.d)+' — '+b.h+': '+b.e+' ('+b.c+', '+b.g+' guests)'+(b.s==='hold'?' [on hold]':'');});
+    return 'Venue: Shalimar Grand Marquee, Canal Road, Lahore. Today is Fri 25 December 2026.\n'+
+      'Halls: '+halls+'.\n'+
+      'Today’s events: '+(today.length?today.join('; '):'none')+'.\n'+
+      'Next bookings on record:\n'+(upcoming.length?upcoming.join('\n'):'none')+'.';
+  };
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var panel=document.getElementById('chatPanel'), fab=document.getElementById('chatFab');
+  var msgs=document.getElementById('chatMsgs'), text=document.getElementById('chatText');
+  var send=document.getElementById('chatSend'), suggest=document.getElementById('chatSuggest');
+  var history=[], busy=false;
+  var SUGS=['Which halls fit 500 guests?','What’s booked today?','Plan a walima for 400 guests','Is Orchid free on New Year’s Eve?'];
+
+  function openChat(){panel.classList.add('open');fab.classList.add('hide');setTimeout(function(){text.focus();},240);}
+  function closeChat(){panel.classList.remove('open');fab.classList.remove('hide');}
+  fab.addEventListener('click',openChat);
+  document.getElementById('chatClose').addEventListener('click',closeChat);
+
+  function bubble(role,content){
+    var d=document.createElement('div');d.className='msg '+role;d.textContent=content;
+    msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+  }
+  function renderSuggest(){
+    suggest.innerHTML='';
+    SUGS.forEach(function(s){
+      var b=document.createElement('button');b.type='button';b.textContent=s;
+      b.addEventListener('click',function(){text.value=s;ask();});
+      suggest.appendChild(b);
+    });
+  }
+  function autosize(){text.style.height='auto';text.style.height=Math.min(text.scrollHeight,96)+'px';}
+  text.addEventListener('input',autosize);
+  text.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
+  send.addEventListener('click',ask);
+
+  function ask(){
+    var q=text.value.trim();if(!q||busy)return;
+    suggest.style.display='none';
+    bubble('user',q);history.push({role:'user',content:q});
+    text.value='';autosize();
+    busy=true;send.disabled=true;
+    var t=document.createElement('div');t.className='msg bot';
+    t.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';
+    msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;
+    var ctx=(typeof window.__demoContext==='function')?window.__demoContext():'';
+    fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:history.slice(-10),context:ctx})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(o){
+        t.remove();
+        if(!o.ok||!o.j.reply){var e=bubble('bot',(o.j&&o.j.error)?o.j.error:'Sorry, I could not reach the assistant.');e.className='msg err';}
+        else{bubble('bot',o.j.reply);history.push({role:'assistant',content:o.j.reply});}
+      })
+      .catch(function(){t.remove();var e=bubble('bot','Network error — please try again.');e.className='msg err';})
+      .then(function(){busy=false;send.disabled=false;text.focus();});
+  }
+
+  bubble('bot','Assalam-o-Alaikum! 👋 I’m your Marquee Assistant. Ask me about our halls, capacities, availability, or planning your event.');
+  renderSuggest();
 })();
 </script>
