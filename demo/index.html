@@ -246,6 +246,17 @@
   .pay-summary div{display:flex;justify-content:space-between;font-size:13.5px;}
   .pay-summary span{color:var(--ink-soft);}
   .pay-summary b{font-variant-numeric:tabular-nums;}
+  .modal.wide{max-width:620px;}
+  .detail-grid{display:flex;flex-wrap:wrap;gap:8px 26px;padding:4px 0 16px;border-bottom:1px solid var(--line-soft);margin-bottom:18px;}
+  .detail-grid div{font-size:13.5px;display:flex;align-items:center;gap:7px;}
+  .detail-grid .k{color:var(--ink-soft);}
+  .detail-sec{margin-bottom:18px;}
+  .detail-sec h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--gold);margin:0 0 8px;font-family:var(--sans);font-weight:700;}
+  .li{display:flex;justify-content:space-between;gap:14px;font-size:13px;padding:7px 0;border-top:1px solid var(--line-soft);}
+  .li:first-child{border-top:0;}
+  .li .n{color:var(--ink);} .li .p{font-variant-numeric:tabular-nums;color:var(--ink-soft);white-space:nowrap;}
+  .li-sub{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding-top:9px;margin-top:3px;border-top:1px solid var(--line);}
+  .li-sub .p{font-variant-numeric:tabular-nums;}
 
   /* ---------- modal ---------- */
   .backdrop{position:fixed;inset:0;background:rgba(14,24,20,.5);backdrop-filter:blur(3px);
@@ -544,7 +555,39 @@
     bk7:'⚠ Advance still pending — follow up with client before 27 Dec to confirm the hold.',
     bk9:'Outdoor lawn portion — arrange 6 extra patio heaters. Elderly guests: wheelchair ramp at entrance.'
   };
-  BK.forEach(function(b,i){b.id='bk'+i; if(SEED_NOTES[b.id])b.notes=SEED_NOTES[b.id];});
+  var SEED_ORDER={
+    bk0:{ // Ahsan & Zoya — Walima (a=720000)
+      menu:[{item:'Mutton Karahi',p:95000},{item:'Chicken Biryani',p:80000},{item:'BBQ — Seekh & Malai Boti',p:70000},
+        {item:'Naan & Roghni Roti',p:20000},{item:'Salad bar & Raita',p:25000},{item:'Dessert — Kheer & Gulab Jamun',p:35000},{item:'Soft drinks & water',p:25000}],
+      decor:[{item:'Main stage floral décor (white & gold)',p:120000},{item:'Entrance & walkway décor',p:45000},{item:'Table centerpieces (45 tables)',p:55000},{item:'Fairy lights & ambient lighting',p:40000}],
+      addons:[{item:'Cold sparklers — bride entry',p:30000},{item:'Sound system & DJ',p:50000},{item:'Extra service staff (10)',p:30000}],
+      foodNotes:'Separate vegetarian counter for ~40 guests. No beef in any dish.',
+      decorNotes:'White & gold theme. Cold sparkler bride entry at 8:00 PM.'},
+    bk1:{ // NetSol — Corporate Dinner (a=980000)
+      menu:[{item:'Buffet dinner — continental + desi (520)',p:520000},{item:'Live BBQ counter',p:60000},{item:'Dessert station',p:45000},{item:'Tea / coffee & beverages',p:40000}],
+      decor:[{item:'Corporate stage & backdrop branding',p:90000},{item:'Table setup & linen (52 tables)',p:70000},{item:'Ambient lighting',p:35000}],
+      addons:[{item:'Projector + screen + AV',p:60000},{item:'Sound system & mics',p:35000},{item:'Valet parking (120 cars)',p:25000}],
+      foodNotes:'Dinner served 9:30 PM sharp. Vegetarian + Jain options for 25 guests.',
+      decorNotes:'Company logo on stage backdrop. Clean, corporate look.'},
+    bk2:{ // Fatima & Daniyal — Mehndi (a=460000)
+      menu:[{item:'Mehndi dinner buffet (300)',p:240000},{item:'Chaat & gol gappa counter',p:25000},{item:'Live pakora / samosa counter',p:20000},{item:'Dessert — Jalebi & ice cream',p:25000}],
+      decor:[{item:'Yellow & orange floral stage',p:70000},{item:'Marigold entrance & hangings',p:35000},{item:'Floor seating & cushions',p:25000}],
+      addons:[{item:'Dhol player',p:12000},{item:'Sound system',p:8000}],
+      foodNotes:'No beef. Extra sweets arranged for the dholki.',
+      decorNotes:'Yellow & orange theme, marigold focus. Dholki setup on stage.'},
+    bk3:{ // Malik Family — Baraat (a=1250000)
+      menu:[{item:'Grand dinner buffet (750)',p:675000},{item:'Live BBQ — seekh, tikka, malai boti',p:120000},{item:'Fruit & salad bar',p:45000},{item:'Dessert counter (assorted)',p:60000},{item:'Beverages',p:50000}],
+      decor:[{item:'Main stage — royal red & gold',p:130000},{item:'Entrance gate & car décor',p:50000},{item:'Table centerpieces (75 tables)',p:70000}],
+      addons:[{item:'Horse for groom entrance',p:25000},{item:'Sound & DJ',p:25000}],
+      foodNotes:'Family requested extra-spicy karahi. Keep a mild batch for elders.',
+      decorNotes:'Royal red & gold. Groom on horse — gate entrance 8:15 PM. No fireworks.'}
+  };
+  BK.forEach(function(b,i){
+    b.id='bk'+i;
+    if(SEED_NOTES[b.id])b.notes=SEED_NOTES[b.id];
+    var o=SEED_ORDER[b.id];
+    if(o){b.menu=o.menu;b.decor=o.decor;b.addons=o.addons;b.foodNotes=o.foodNotes;b.decorNotes=o.decorNotes;}
+  });
 
   // ---------- helpers ----------
   var $=function(s,r){return (r||document).querySelector(s);};
@@ -737,12 +780,47 @@
         '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>'+
         '<td class="note-cell">'+(b.notes?'<span class="note-text" data-note="'+b.id+'" title="'+esc(b.notes)+'">📝 '+esc(b.notes)+'</span>':'<button class="note-add" data-note="'+b.id+'">+ Add note</button>')+'</td>'+
         '<td>'+(rem>0?'<button class="pay-btn" data-id="'+b.id+'">Record payment</button>':'<span class="paid-mark">✓ Cleared</span>')+'</td>');
+      tr.setAttribute('data-id',b.id);tr.style.cursor='pointer';
       body.appendChild(tr);
     });
     var outstanding=BK.reduce(function(s,b){return s+Math.max(0,b.a-b.adv);},0);
-    $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding';
+    $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding · click a booking for menu, décor &amp; payments';
   }
   function findBk(id){return BK.filter(function(b){return b.id===id;})[0];}
+  function sumArr(a){return (a||[]).reduce(function(s,x){return s+x.p;},0);}
+  function liList(arr){
+    if(!arr||!arr.length)return '<div class="li" style="color:var(--ink-faint)">Not itemized yet</div>';
+    return arr.map(function(x){return '<div class="li"><span class="n">'+esc(x.item)+'</span><span class="p">'+rs(x.p)+'</span></div>';}).join('')+
+      '<div class="li-sub"><span>Subtotal</span><span class="p">'+rs(sumArr(arr))+'</span></div>';
+  }
+  function openDetail(id){
+    var b=findBk(id);if(!b)return;
+    var rem=b.a-b.adv, itemized=sumArr(b.menu)+sumArr(b.decor)+sumArr(b.addons);
+    var html=
+      '<div class="modal-head"><div><h3>'+esc(b.c)+'</h3><p>'+b.e+' · '+b.h+' Hall · '+dowOf(b.d)+' '+fmtD(b.d)+' · '+b.t+'</p></div>'+closeX()+'</div>'+
+      '<div class="modal-body">'+
+        '<div class="detail-grid">'+
+          '<div><span class="k">Guests</span> <b>'+b.g+'</b></div>'+
+          '<div><span class="k">Contact</span> <b>'+esc(b.ph||'—')+'</b></div>'+
+          '<div><span class="k">Status</span> '+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</div>'+
+          '<div><span class="k">Payment</span> '+(rem>0?'<span class="tag due">'+rs(rem)+' due</span>':'<span class="tag paid">Paid in full</span>')+'</div>'+
+        '</div>'+
+        '<div class="detail-sec"><h5>🍽 Menu / catering</h5>'+liList(b.menu)+(b.foodNotes?'<div class="note-line" style="margin-top:10px">📝 '+esc(b.foodNotes)+'</div>':'')+'</div>'+
+        '<div class="detail-sec"><h5>✨ Decoration</h5>'+liList(b.decor)+(b.decorNotes?'<div class="note-line" style="margin-top:10px">📝 '+esc(b.decorNotes)+'</div>':'')+'</div>'+
+        ((b.addons&&b.addons.length)?'<div class="detail-sec"><h5>➕ Add-ons</h5>'+liList(b.addons)+'</div>':'')+
+        (b.notes?'<div class="detail-sec"><h5>General notes</h5><div class="note-line">📝 '+esc(b.notes)+'</div></div>':'')+
+        '<div class="pay-summary">'+
+          (itemized>0?'<div><span>Itemized total</span><b>'+rs(itemized)+'</b></div>':'')+
+          '<div><span>Package total</span><b>'+rs(b.a)+'</b></div>'+
+          '<div><span>Advance received</span><b style="color:var(--ok-ink)">'+rs(b.adv)+'</b></div>'+
+          '<div><span>Balance remaining</span><b style="color:'+(rem>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+rs(rem)+'</b></div>'+
+        '</div>'+
+        '<div class="modal-foot"><button class="btn ghost" id="d-note">Edit notes</button>'+(rem>0?'<button class="btn" id="d-pay">Record payment</button>':'')+'</div>'+
+      '</div>';
+    openModal(html,true);
+    var dn=$('#d-note');if(dn)dn.addEventListener('click',function(){openNote(id);});
+    var dp=$('#d-pay');if(dp)dp.addEventListener('click',function(){openPayment(id);});
+  }
   function openNote(id){
     var b=findBk(id);if(!b)return;
     openModal(
@@ -794,7 +872,7 @@
 
   // ---------- modal / new booking ----------
   function closeX(){return '<button class="icon-btn" onclick="__closeModal()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
-  function openModal(html){$('#modal').innerHTML=html;$('#backdrop').classList.add('open');}
+  function openModal(html,wide){var m=$('#modal');m.className='modal'+(wide?' wide':'');m.innerHTML=html;$('#backdrop').classList.add('open');}
   window.__closeModal=function(){$('#backdrop').classList.remove('open');};
   $('#backdrop').addEventListener('click',function(e){if(e.target===this)__closeModal();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')__closeModal();});
@@ -884,7 +962,8 @@
     bkF=b.getAttribute('data-f');Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('on',c===b);});renderBookings();});
   $('#bkBody').addEventListener('click',function(e){
     var pb=e.target.closest('.pay-btn');if(pb){openPayment(pb.getAttribute('data-id'));return;}
-    var nb=e.target.closest('[data-note]');if(nb){openNote(nb.getAttribute('data-note'));}
+    var nb=e.target.closest('[data-note]');if(nb){openNote(nb.getAttribute('data-note'));return;}
+    var tr=e.target.closest('tr[data-id]');if(tr){openDetail(tr.getAttribute('data-id'));}
   });
 
   var themed=null;
@@ -903,7 +982,11 @@
   // expose a compact, live venue summary for the chat assistant
   window.__demoContext=function(){
     var halls=HALLS.map(function(h){return h.name+' (cap '+h.cap+')';}).join(', ');
-    var today=BK.filter(function(b){return b.d===TODAY_ISO;}).map(function(b){return b.h+': '+b.e+' for '+b.c+', '+b.g+' guests, '+b.t+(b.notes?'. Special requirements: '+b.notes:'');});
+    var today=BK.filter(function(b){return b.d===TODAY_ISO;}).map(function(b){
+      var menu=(b.menu&&b.menu.length)?'. Menu: '+b.menu.map(function(x){return x.item;}).join(', '):'';
+      var decor=(b.decor&&b.decor.length)?'. Décor: '+b.decor.map(function(x){return x.item;}).join(', '):'';
+      return b.h+': '+b.e+' for '+b.c+', '+b.g+' guests, '+b.t+(b.notes?'. Requirements: '+b.notes:'')+menu+decor;
+    });
     var upcoming=BK.filter(function(b){return new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);}).slice(0,12)
       .map(function(b){return fmtD(b.d)+' — '+b.h+': '+b.e+' ('+b.c+', '+b.g+' guests)'+(b.s==='hold'?' [on hold]':'');});
     return 'Venue: Shalimar Grand Marquee, Canal Road, Lahore. Today is Fri 25 December 2026.\n'+
