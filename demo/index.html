@@ -127,7 +127,7 @@
   .section-head .sub{font-size:13px;color:var(--ink-soft);}
 
   /* ---------- KPI ---------- */
-  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:14px;}
   .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
   .kpi .label{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;}
   .kpi .label .dot{width:8px;height:8px;border-radius:3px;background:var(--brand);}
@@ -550,18 +550,21 @@
     var rev=monthBk.filter(function(b){return b.s==='confirmed';}).reduce(function(s,b){return s+b.a;},0);
     var bookedDays={}; monthBk.forEach(function(b){bookedDays[b.d]=1;});
     var occ=Math.round(Object.keys(bookedDays).length/31*100);
+    var outstanding=BK.reduce(function(s,b){return s+Math.max(0,b.a-b.adv);},0);
+    var dueCount=BK.filter(function(b){return (b.a-b.adv)>0;}).length;
     var data=[
       {l:'Event halls',v:'6',d:'Jasmine · Rose · Lily +3',flat:1},
       {l:'Events today',v:String(todays.length),d:todays.length+' halls in use tonight'},
       {l:'Next 30 days',v:String(up.length),d:'bookings scheduled'},
       {l:'Occupancy · Dec',v:occ+'<small>%</small>',d:'+14% vs last month'},
-      {l:'Revenue · Dec',v:lac(rev),d:'+32% vs Nov'}
+      {l:'Revenue · Dec',v:lac(rev),d:'+32% vs Nov'},
+      {l:'Outstanding payments',v:lac(outstanding),d:dueCount+' bookings with balance due',flat:1,dot:'var(--hold)',tone:'var(--hold-ink)'}
     ];
     var g=$('#kpis');g.innerHTML='';
     data.forEach(function(k){
       g.appendChild(el('div','kpi',
-        '<div class="label"><span class="dot"></span>'+k.l+'</div>'+
-        '<div class="val num">'+k.v+'</div>'+
+        '<div class="label"><span class="dot" style="background:'+(k.dot||'var(--brand)')+'"></span>'+k.l+'</div>'+
+        '<div class="val num"'+(k.tone?' style="color:'+k.tone+'"':'')+'>'+k.v+'</div>'+
         '<div class="delta'+(k.flat?' flat':'')+'">'+(k.flat?'':'▲ ')+k.d+'</div>'));
     });
     $('#dashSub').textContent = todays.length+' events today · '+up.length+' upcoming this month';
