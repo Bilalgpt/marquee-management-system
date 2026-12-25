@@ -239,6 +239,13 @@
   :root[data-theme="light"] .tag.due{background:#fbe6e6;color:#a23030;}
   .cell-hall{display:inline-flex;align-items:center;gap:8px;font-weight:600;}
   .cell-hall .d{width:10px;height:10px;border-radius:3px;}
+  .pay-btn{border:1px solid var(--brand);background:transparent;color:var(--brand-ink);font-size:12px;font-weight:600;padding:6px 11px;border-radius:8px;white-space:nowrap;}
+  .pay-btn:hover{background:var(--brand);color:#fff;}
+  .paid-mark{font-size:12px;color:var(--ok-ink);font-weight:600;white-space:nowrap;}
+  .pay-summary{display:flex;flex-direction:column;gap:9px;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+  .pay-summary div{display:flex;justify-content:space-between;font-size:13.5px;}
+  .pay-summary span{color:var(--ink-soft);}
+  .pay-summary b{font-variant-numeric:tabular-nums;}
 
   /* ---------- modal ---------- */
   .backdrop{position:fixed;inset:0;background:rgba(14,24,20,.5);backdrop-filter:blur(3px);
@@ -446,7 +453,7 @@
         <div class="tbl-wrap">
           <table><thead><tr>
             <th>Date</th><th>Hall</th><th>Event</th><th>Client</th><th>Contact</th><th>Guests</th>
-            <th>Total</th><th>Advance paid</th><th>Remaining</th><th>Payment</th><th>Status</th>
+            <th>Total</th><th>Advance paid</th><th>Remaining</th><th>Payment</th><th>Status</th><th>Action</th>
           </tr></thead><tbody id="bkBody"></tbody></table>
         </div>
       </section>
@@ -521,7 +528,8 @@
     {d:'2027-01-17',h:'Jasmine',e:'Mehndi',c:'Waleed & Anaya',ph:'0312-6628190',g:430,a:640000,adv:300000,s:'hold',t:'6:00 PM'},
     {d:'2027-01-24',h:'Orchid', e:'Walima',c:'Shahzaib & Rania',ph:'0333-2201574',g:600,a:950000,adv:500000,s:'confirmed',t:'8:00 PM'}
   ];
-  var REV = [{m:'Jul',v:3.1},{m:'Aug',v:2.6},{m:'Sep',v:4.2},{m:'Oct',v:5.1},{m:'Nov',v:4.7},{m:'Dec',v:6.3}]; // crore? no → in millions... use Lac-scaled below
+  var REV = [{m:'Jul',v:3.1},{m:'Aug',v:2.6},{m:'Sep',v:4.2},{m:'Oct',v:5.1},{m:'Nov',v:4.7},{m:'Dec',v:6.3}]; // monthly revenue, millions PKR
+  BK.forEach(function(b,i){b.id='bk'+i;});
 
   // ---------- helpers ----------
   var $=function(s,r){return (r||document).querySelector(s);};
@@ -704,11 +712,43 @@
         '<td class="amt" style="color:var(--ok-ink)">'+(b.adv?rs(b.adv):'—')+'</td>'+
         '<td class="amt" style="color:'+(rem>0?'var(--hold-ink)':'var(--ink-faint)')+'">'+(rem>0?rs(rem):'—')+'</td>'+
         '<td>'+pay+'</td>'+
-        '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>');
+        '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>'+
+        '<td>'+(rem>0?'<button class="pay-btn" data-id="'+b.id+'">Record payment</button>':'<span class="paid-mark">✓ Cleared</span>')+'</td>');
       body.appendChild(tr);
     });
     var outstanding=BK.reduce(function(s,b){return s+Math.max(0,b.a-b.adv);},0);
     $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding';
+  }
+  function findBk(id){return BK.filter(function(b){return b.id===id;})[0];}
+  function openPayment(id){
+    var b=findBk(id);if(!b)return;
+    var rem=b.a-b.adv;
+    openModal(
+      '<div class="modal-head"><div><h3>Record payment</h3><p>'+b.c+' · '+b.e+' · '+b.h+' Hall · '+dowOf(b.d)+' '+fmtD(b.d)+'</p></div>'+closeX()+'</div>'+
+      '<div class="modal-body">'+
+        '<div class="pay-summary">'+
+          '<div><span>Total package</span><b>'+rs(b.a)+'</b></div>'+
+          '<div><span>Already received</span><b style="color:var(--ok-ink)">'+rs(b.adv)+'</b></div>'+
+          '<div><span>Balance remaining</span><b style="color:var(--hold-ink)">'+rs(rem)+'</b></div>'+
+        '</div>'+
+        '<div class="field"><label>Payment received now (Rs)</label><input type="number" id="p-amt" value="'+rem+'" min="0" max="'+rem+'" step="10000"></div>'+
+        '<div class="avail ok" id="p-after" style="background:var(--surface-2);color:var(--ink-soft)"></div>'+
+        '<div class="modal-foot"><button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="p-save">Record payment</button></div>'+
+      '</div>');
+    var clamp=function(){return Math.min(rem,Math.max(0,parseInt($('#p-amt').value,10)||0));};
+    var upd=function(){
+      var pay=clamp(),after=rem-pay;
+      $('#p-after').innerHTML='<span style="flex:1">New total received '+rs(b.adv+pay)+'</span><b style="color:'+(after>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+(after>0?rs(after)+' still due':'Fully paid ✓')+'</b>';
+    };
+    $('#p-amt').addEventListener('input',upd);upd();
+    $('#p-save').addEventListener('click',function(){
+      var pay=clamp();
+      if(pay<=0){toast('Enter a payment amount',1);return;}
+      b.adv+=pay;
+      __closeModal();renderAll();
+      var after=b.a-b.adv;
+      toast(rs(pay)+' recorded for '+b.c+(after>0?' · '+rs(after)+' balance due':' · paid in full'));
+    });
   }
 
   // ---------- modal / new booking ----------
@@ -768,7 +808,7 @@
       if(!chk()){toast('That hall is already booked — pick another hall or date',1);return;}
       var client=$('#f-client').value.trim()||'New client';
       var amt=parseInt($('#f-amt').value,10)||0, adv=Math.min(amt,parseInt($('#f-adv').value,10)||0);
-      var nb={d:$('#f-date').value,h:$('#f-hall').value,e:$('#f-event').value,c:client,
+      var nb={id:'bk'+Date.now(),d:$('#f-date').value,h:$('#f-hall').value,e:$('#f-event').value,c:client,
         ph:$('#f-phone').value.trim()||'—',
         g:parseInt($('#f-guests').value,10)||100,a:amt,adv:adv,s:'confirmed',t:'7:30 PM'};
       BK.push(nb);
@@ -800,6 +840,7 @@
   $('#calNext').addEventListener('click',function(){calCur.setMonth(calCur.getMonth()+1);renderCalendar();});
   $('#bkFilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     bkF=b.getAttribute('data-f');Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('on',c===b);});renderBookings();});
+  $('#bkBody').addEventListener('click',function(e){var btn=e.target.closest('.pay-btn');if(btn)openPayment(btn.getAttribute('data-id'));});
 
   var themed=null;
   $('#themeBtn').addEventListener('click',function(){
