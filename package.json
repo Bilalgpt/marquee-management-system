@@ -1,0 +1,12 @@
+{
+  "name": "marquee-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marquee venue booking system — interactive demo",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
