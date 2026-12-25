@@ -222,7 +222,7 @@
   .seg button{border:0;background:transparent;color:var(--ink-soft);font-size:13px;padding:6px 13px;border-radius:7px;font-weight:600;}
   .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
   .tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow);}
-  table{width:100%;border-collapse:collapse;min-width:720px;}
+  table{width:100%;border-collapse:collapse;min-width:1040px;}
   th{text-align:left;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-faint);
     font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);}
   td{padding:13px 16px;border-bottom:1px solid var(--line-soft);font-size:13.5px;vertical-align:middle;}
@@ -232,6 +232,11 @@
   .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;}
   .tag.conf{background:var(--ok-bg);color:var(--ok-ink);}
   .tag.hold{background:var(--hold-bg);color:var(--hold-ink);}
+  .tag.paid{background:var(--ok-bg);color:var(--ok-ink);}
+  .tag.due{background:#fbe6e6;color:#a23030;}
+  @media (prefers-color-scheme:dark){.tag.due{background:#2c1717;color:#ec9393;}}
+  :root[data-theme="dark"] .tag.due{background:#2c1717;color:#ec9393;}
+  :root[data-theme="light"] .tag.due{background:#fbe6e6;color:#a23030;}
   .cell-hall{display:inline-flex;align-items:center;gap:8px;font-weight:600;}
   .cell-hall .d{width:10px;height:10px;border-radius:3px;}
 
@@ -435,11 +440,13 @@
             <button data-f="all" class="on">All</button>
             <button data-f="confirmed">Confirmed</button>
             <button data-f="hold">On hold</button>
+            <button data-f="due">Balance due</button>
           </div>
         </div>
         <div class="tbl-wrap">
           <table><thead><tr>
-            <th>Date</th><th>Hall</th><th>Event</th><th>Client</th><th>Guests</th><th>Amount</th><th>Advance</th><th>Status</th>
+            <th>Date</th><th>Hall</th><th>Event</th><th>Client</th><th>Contact</th><th>Guests</th>
+            <th>Total</th><th>Advance paid</th><th>Remaining</th><th>Payment</th><th>Status</th>
           </tr></thead><tbody id="bkBody"></tbody></table>
         </div>
       </section>
@@ -487,32 +494,32 @@
 
   // seed bookings (Dec 2026 / Jan 2027). amount & advance in PKR.
   var BK = [
-    {d:'2026-12-25',h:'Jasmine',e:'Walima',c:'Ahsan & Zoya',g:450,a:720000,adv:400000,s:'confirmed',t:'7:30 PM'},
-    {d:'2026-12-25',h:'Orchid', e:'Corporate Dinner',c:'NetSol Technologies',g:520,a:980000,adv:980000,s:'confirmed',t:'8:00 PM'},
-    {d:'2026-12-25',h:'Rose',   e:'Mehndi',c:'Fatima & Daniyal',g:300,a:460000,adv:200000,s:'confirmed',t:'6:00 PM'},
-    {d:'2026-12-26',h:'Lotus',  e:'Baraat',c:'Malik Family',g:750,a:1250000,adv:600000,s:'confirmed',t:'8:00 PM'},
-    {d:'2026-12-26',h:'Lily',   e:'Nikkah',c:'Hamza & Ayesha',g:220,a:340000,adv:150000,s:'confirmed',t:'5:00 PM'},
-    {d:'2026-12-27',h:'Jasmine',e:'Mehndi',c:'Usman & Maria',g:400,a:600000,adv:250000,s:'confirmed',t:'6:30 PM'},
-    {d:'2026-12-27',h:'Tulip',  e:'Birthday',c:'Sheikh Family',g:150,a:190000,adv:90000,s:'confirmed',t:'7:00 PM'},
-    {d:'2026-12-28',h:'Orchid', e:'Walima',c:'Bilal & Hira',g:560,a:890000,adv:0,s:'hold',t:'8:00 PM'},
-    {d:'2026-12-29',h:'Rose',   e:'Engagement',c:'Rizwan & Sana',g:280,a:420000,adv:200000,s:'confirmed',t:'7:00 PM'},
-    {d:'2026-12-30',h:'Lotus',  e:'Baraat',c:'Chaudhry Family',g:800,a:1350000,adv:700000,s:'confirmed',t:'8:30 PM'},
-    {d:'2026-12-31',h:'Orchid', e:'New Year Gala',c:'Gymkhana Club',g:600,a:1500000,adv:1500000,s:'confirmed',t:'9:00 PM'},
-    {d:'2026-12-31',h:'Jasmine',e:'Walima',c:'Taimoor & Eshaal',g:480,a:760000,adv:400000,s:'confirmed',t:'7:30 PM'},
-    {d:'2026-12-20',h:'Lily',   e:'Nikkah',c:'Hassan & Noor',g:210,a:330000,adv:330000,s:'confirmed',t:'5:30 PM'},
-    {d:'2026-12-21',h:'Jasmine',e:'Mehndi',c:'Arslan & Mahnoor',g:420,a:610000,adv:300000,s:'confirmed',t:'6:00 PM'},
-    {d:'2026-12-22',h:'Lotus',  e:'Corporate Dinner',c:'Systems Ltd',g:700,a:1100000,adv:1100000,s:'confirmed',t:'8:00 PM'},
-    {d:'2026-12-23',h:'Rose',   e:'Birthday',c:'Qureshi Family',g:260,a:360000,adv:150000,s:'confirmed',t:'7:00 PM'},
-    {d:'2026-12-18',h:'Orchid', e:'Walima',c:'Zeeshan & Iqra',g:550,a:870000,adv:870000,s:'confirmed',t:'8:00 PM'},
-    {d:'2026-12-14',h:'Tulip',  e:'Aqeeqah',c:'Farhan Family',g:140,a:175000,adv:175000,s:'confirmed',t:'1:00 PM'},
-    {d:'2026-12-12',h:'Lotus',  e:'Baraat',c:'Butt Family',g:780,a:1300000,adv:1300000,s:'confirmed',t:'8:30 PM'},
-    {d:'2027-01-03',h:'Jasmine',e:'Walima',c:'Saad & Komal',g:460,a:740000,adv:350000,s:'confirmed',t:'7:30 PM'},
-    {d:'2027-01-04',h:'Orchid', e:'Mehndi',c:'Haris & Laiba',g:580,a:900000,adv:0,s:'hold',t:'6:30 PM'},
-    {d:'2027-01-05',h:'Rose',   e:'Nikkah',c:'Umar & Zara',g:300,a:470000,adv:200000,s:'confirmed',t:'5:00 PM'},
-    {d:'2027-01-10',h:'Lotus',  e:'Baraat',c:'Dar Family',g:820,a:1400000,adv:700000,s:'confirmed',t:'8:00 PM'},
-    {d:'2027-01-11',h:'Lily',   e:'Engagement',c:'Abdullah & Mishal',g:230,a:350000,adv:150000,s:'confirmed',t:'7:00 PM'},
-    {d:'2027-01-17',h:'Jasmine',e:'Mehndi',c:'Waleed & Anaya',g:430,a:640000,adv:300000,s:'hold',t:'6:00 PM'},
-    {d:'2027-01-24',h:'Orchid', e:'Walima',c:'Shahzaib & Rania',g:600,a:950000,adv:500000,s:'confirmed',t:'8:00 PM'}
+    {d:'2026-12-25',h:'Jasmine',e:'Walima',c:'Ahsan & Zoya',ph:'0300-4521890',g:450,a:720000,adv:400000,s:'confirmed',t:'7:30 PM'},
+    {d:'2026-12-25',h:'Orchid', e:'Corporate Dinner',c:'NetSol Technologies',ph:'0321-8847120',g:520,a:980000,adv:980000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-25',h:'Rose',   e:'Mehndi',c:'Fatima & Daniyal',ph:'0333-6692014',g:300,a:460000,adv:200000,s:'confirmed',t:'6:00 PM'},
+    {d:'2026-12-26',h:'Lotus',  e:'Baraat',c:'Malik Family',ph:'0301-2278455',g:750,a:1250000,adv:600000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-26',h:'Lily',   e:'Nikkah',c:'Hamza & Ayesha',ph:'0345-9910327',g:220,a:340000,adv:150000,s:'confirmed',t:'5:00 PM'},
+    {d:'2026-12-27',h:'Jasmine',e:'Mehndi',c:'Usman & Maria',ph:'0312-5583441',g:400,a:600000,adv:250000,s:'confirmed',t:'6:30 PM'},
+    {d:'2026-12-27',h:'Tulip',  e:'Birthday',c:'Sheikh Family',ph:'0300-7741256',g:150,a:190000,adv:90000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-28',h:'Orchid', e:'Walima',c:'Bilal & Hira',ph:'0322-3390188',g:560,a:890000,adv:0,s:'hold',t:'8:00 PM'},
+    {d:'2026-12-29',h:'Rose',   e:'Engagement',c:'Rizwan & Sana',ph:'0334-1120976',g:280,a:420000,adv:200000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-30',h:'Lotus',  e:'Baraat',c:'Chaudhry Family',ph:'0300-8865430',g:800,a:1350000,adv:700000,s:'confirmed',t:'8:30 PM'},
+    {d:'2026-12-31',h:'Orchid', e:'New Year Gala',c:'Gymkhana Club',ph:'0423-5876600',g:600,a:1500000,adv:1500000,s:'confirmed',t:'9:00 PM'},
+    {d:'2026-12-31',h:'Jasmine',e:'Walima',c:'Taimoor & Eshaal',ph:'0345-2214098',g:480,a:760000,adv:400000,s:'confirmed',t:'7:30 PM'},
+    {d:'2026-12-20',h:'Lily',   e:'Nikkah',c:'Hassan & Noor',ph:'0301-6648712',g:210,a:330000,adv:330000,s:'confirmed',t:'5:30 PM'},
+    {d:'2026-12-21',h:'Jasmine',e:'Mehndi',c:'Arslan & Mahnoor',ph:'0333-9902561',g:420,a:610000,adv:300000,s:'confirmed',t:'6:00 PM'},
+    {d:'2026-12-22',h:'Lotus',  e:'Corporate Dinner',c:'Systems Ltd',ph:'0300-1145780',g:700,a:1100000,adv:1100000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-23',h:'Rose',   e:'Birthday',c:'Qureshi Family',ph:'0321-7730904',g:260,a:360000,adv:150000,s:'confirmed',t:'7:00 PM'},
+    {d:'2026-12-18',h:'Orchid', e:'Walima',c:'Zeeshan & Iqra',ph:'0312-4458123',g:550,a:870000,adv:870000,s:'confirmed',t:'8:00 PM'},
+    {d:'2026-12-14',h:'Tulip',  e:'Aqeeqah',c:'Farhan Family',ph:'0345-6619200',g:140,a:175000,adv:175000,s:'confirmed',t:'1:00 PM'},
+    {d:'2026-12-12',h:'Lotus',  e:'Baraat',c:'Butt Family',ph:'0300-3367841',g:780,a:1300000,adv:1300000,s:'confirmed',t:'8:30 PM'},
+    {d:'2027-01-03',h:'Jasmine',e:'Walima',c:'Saad & Komal',ph:'0334-8890142',g:460,a:740000,adv:350000,s:'confirmed',t:'7:30 PM'},
+    {d:'2027-01-04',h:'Orchid', e:'Mehndi',c:'Haris & Laiba',ph:'0301-5523410',g:580,a:900000,adv:0,s:'hold',t:'6:30 PM'},
+    {d:'2027-01-05',h:'Rose',   e:'Nikkah',c:'Umar & Zara',ph:'0322-7781065',g:300,a:470000,adv:200000,s:'confirmed',t:'5:00 PM'},
+    {d:'2027-01-10',h:'Lotus',  e:'Baraat',c:'Dar Family',ph:'0300-9942378',g:820,a:1400000,adv:700000,s:'confirmed',t:'8:00 PM'},
+    {d:'2027-01-11',h:'Lily',   e:'Engagement',c:'Abdullah & Mishal',ph:'0345-3310887',g:230,a:350000,adv:150000,s:'confirmed',t:'7:00 PM'},
+    {d:'2027-01-17',h:'Jasmine',e:'Mehndi',c:'Waleed & Anaya',ph:'0312-6628190',g:430,a:640000,adv:300000,s:'hold',t:'6:00 PM'},
+    {d:'2027-01-24',h:'Orchid', e:'Walima',c:'Shahzaib & Rania',ph:'0333-2201574',g:600,a:950000,adv:500000,s:'confirmed',t:'8:00 PM'}
   ];
   var REV = [{m:'Jul',v:3.1},{m:'Aug',v:2.6},{m:'Sep',v:4.2},{m:'Oct',v:5.1},{m:'Nov',v:4.7},{m:'Dec',v:6.3}]; // crore? no → in millions... use Lac-scaled below
 
@@ -632,7 +639,7 @@
     var list=BK.filter(function(b){return b.h===h.name&&new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);});
     var rows=list.length?list.map(function(b){
       return '<div class="day-ev"><div class="tl-time">'+dowOf(b.d)+'<br>'+fmtD(b.d)+'</div>'+
-        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+' · '+b.g+' guests · '+b.t+'</div></div>'+
+        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+' · 📞 '+(b.ph||'—')+' · '+b.g+' guests · '+b.t+'</div></div>'+
         (b.s==='hold'?'<span class="tag hold">Hold</span>':'<span class="tag conf">Confirmed</span>')+'</div>';
     }).join(''):'<p style="color:var(--ink-soft)">No upcoming bookings for this hall.</p>';
     openModal(
@@ -669,9 +676,10 @@
   }
   function openDay(iso,evs){
     var rows=evs.sort(function(a,b){return a.t.localeCompare(b.t);}).map(function(b){
+      var rem=b.a-b.adv;
       return '<div class="day-ev">'+hallChip(b.h)+
-        '<div class="tl-main"><div class="ev">'+b.e+' · '+b.t+'</div><div class="cl">'+b.c+' · '+b.g+' guests</div></div>'+
-        '<div class="tl-guests num">'+rs(b.a)+'</div></div>';
+        '<div class="tl-main"><div class="ev">'+b.e+' · '+b.t+'</div><div class="cl">'+b.c+' · 📞 '+(b.ph||'—')+' · '+b.g+' guests</div></div>'+
+        '<div class="tl-guests num" style="text-align:right">'+rs(b.a)+'<br><span style="font-size:11.5px;color:'+(rem>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+(rem>0?rs(rem)+' due':'paid')+'</span></div></div>';
     }).join('');
     openModal('<div class="modal-head"><div><h3>'+dowOf(iso)+', '+fmtD(iso)+' '+iso.split('-')[0]+'</h3><p>'+evs.length+' event'+(evs.length>1?'s':'')+' booked</p></div>'+closeX()+'</div><div class="modal-body">'+rows+'</div>');
   }
@@ -681,18 +689,26 @@
   function renderBookings(){
     var body=$('#bkBody');body.innerHTML='';
     var list=BK.slice().sort(function(a,b){return a.d.localeCompare(b.d)||a.t.localeCompare(b.t);});
-    if(bkF!=='all')list=list.filter(function(b){return b.s===bkF;});
+    if(bkF==='confirmed'||bkF==='hold')list=list.filter(function(b){return b.s===bkF;});
+    else if(bkF==='due')list=list.filter(function(b){return (b.a-b.adv)>0;});
     list.forEach(function(b){
+      var rem=b.a-b.adv;
+      var pay=rem<=0?'<span class="tag paid">Paid in full</span>':(b.adv>0?'<span class="tag due">Partial</span>':'<span class="tag due">Unpaid</span>');
       var tr=el('tr',null,
         '<td class="num">'+dowOf(b.d)+' '+fmtD(b.d)+'</td>'+
         '<td><span class="cell-hall"><span class="d" style="background:'+HC[b.h]+'"></span>'+b.h+'</span></td>'+
-        '<td>'+b.e+'</td><td>'+b.c+'</td><td class="num">'+b.g+'</td>'+
+        '<td>'+b.e+'</td><td>'+b.c+'</td>'+
+        '<td class="num" style="color:var(--ink-soft);white-space:nowrap">'+(b.ph||'—')+'</td>'+
+        '<td class="num">'+b.g+'</td>'+
         '<td class="amt">'+rs(b.a)+'</td>'+
-        '<td class="amt" style="color:var(--ink-soft)">'+(b.adv?rs(b.adv):'—')+'</td>'+
+        '<td class="amt" style="color:var(--ok-ink)">'+(b.adv?rs(b.adv):'—')+'</td>'+
+        '<td class="amt" style="color:'+(rem>0?'var(--hold-ink)':'var(--ink-faint)')+'">'+(rem>0?rs(rem):'—')+'</td>'+
+        '<td>'+pay+'</td>'+
         '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>');
       body.appendChild(tr);
     });
-    $('#bkCount').textContent=list.length+' records';
+    var outstanding=BK.reduce(function(s,b){return s+Math.max(0,b.a-b.adv);},0);
+    $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding';
   }
 
   // ---------- modal / new booking ----------
@@ -717,8 +733,13 @@
         '</div>'+
         '<div class="row2">'+
           '<div class="field"><label>Client name</label><input type="text" id="f-client" placeholder="e.g. Imran & Sadia"></div>'+
-          '<div class="field"><label>Package amount (Rs)</label><input type="number" id="f-amt" value="650000" min="0" step="10000"></div>'+
+          '<div class="field"><label>Contact number</label><input type="tel" id="f-phone" placeholder="0300-1234567"></div>'+
         '</div>'+
+        '<div class="row2">'+
+          '<div class="field"><label>Package amount (Rs)</label><input type="number" id="f-amt" value="650000" min="0" step="10000"></div>'+
+          '<div class="field"><label>Advance received (Rs)</label><input type="number" id="f-adv" value="0" min="0" step="10000"></div>'+
+        '</div>'+
+        '<div class="avail ok" id="f-balance" style="background:var(--surface-2);color:var(--ink-soft)"></div>'+
         '<div class="modal-foot"><button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="f-save">Confirm booking</button></div>'+
       '</div>');
     var chk=function(){
@@ -733,18 +754,28 @@
       box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg> '+h+' Hall is available on '+dowOf(d)+', '+fmtD(d);
       return true;
     };
+    var bal=function(){
+      var amt=parseInt($('#f-amt').value,10)||0, adv=parseInt($('#f-adv').value,10)||0;
+      var rem=Math.max(0,amt-adv), box=$('#f-balance');
+      box.innerHTML='<span style="flex:1">Advance '+rs(adv)+'</span><b style="color:'+(rem>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+(rem>0?rs(rem)+' remaining':'Paid in full')+'</b>';
+    };
     $('#f-hall').addEventListener('change',chk);
     $('#f-date').addEventListener('change',chk);
-    chk();
+    $('#f-amt').addEventListener('input',bal);
+    $('#f-adv').addEventListener('input',bal);
+    chk();bal();
     $('#f-save').addEventListener('click',function(){
       if(!chk()){toast('That hall is already booked — pick another hall or date',1);return;}
       var client=$('#f-client').value.trim()||'New client';
+      var amt=parseInt($('#f-amt').value,10)||0, adv=Math.min(amt,parseInt($('#f-adv').value,10)||0);
       var nb={d:$('#f-date').value,h:$('#f-hall').value,e:$('#f-event').value,c:client,
-        g:parseInt($('#f-guests').value,10)||100,a:parseInt($('#f-amt').value,10)||0,adv:0,s:'confirmed',t:'7:30 PM'};
+        ph:$('#f-phone').value.trim()||'—',
+        g:parseInt($('#f-guests').value,10)||100,a:amt,adv:adv,s:'confirmed',t:'7:30 PM'};
       BK.push(nb);
       __closeModal();
       renderAll();
-      toast(nb.h+' Hall booked for '+client+' on '+fmtD(nb.d));
+      var rem=amt-adv;
+      toast(nb.h+' Hall booked for '+client+(rem>0?' · '+rs(rem)+' balance due':' · paid in full'));
     });
   }
 
