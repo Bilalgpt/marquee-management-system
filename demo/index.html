@@ -649,11 +649,37 @@
       foodNotes:'Family requested extra-spicy karahi. Keep a mild batch for elders.',
       decorNotes:'Royal red & gold. Groom on horse — gate entrance 8:15 PM. No fireworks.'}
   };
+  function buildOrder(b){
+    var g=b.g, a=b.a, e=b.e;
+    var menuBudget=Math.round(a*0.62);
+    var rate1=Math.max(100,Math.round(menuBudget/g/50)*50);
+    var crate=(e==='Corporate Dinner')?40:(e==='Aqeeqah'?30:50);
+    var buffet=rate1*g, counter=crate*g, menuTotal=buffet+counter, rest=a-menuTotal;
+    if(rest<0){counter=0;menuTotal=buffet;rest=a-menuTotal;if(rest<0){rate1=Math.round(a/g);buffet=rate1*g;menuTotal=buffet;rest=a-menuTotal;}}
+    var decorTotal=Math.max(0,Math.round(rest*0.7)), addonTotal=Math.max(0,rest-decorTotal);
+    var M={
+      'Mehndi':{bl:'Mehndi dinner buffet',cl:'Chaat & gol gappa counter',fn:'No beef. Extra mithai arranged for the dholki.',dn:'Yellow & orange theme, marigold décor, floor seating.',a2:'Dhol player'},
+      'Corporate Dinner':{bl:'Corporate dinner buffet (continental + desi)',cl:'Tea / coffee & beverages',fn:'Vegetarian options available on request.',dn:'Clean corporate stage with backdrop branding.',a2:'Projector, screen & AV'},
+      'Baraat':{bl:'Grand dinner buffet — desi',cl:'Welcome drinks & BBQ counter',fn:'Live BBQ station. No beef in the main menu.',dn:'Royal red & gold stage with entrance gate décor.',a2:'Horse for groom entrance'},
+      'Birthday':{bl:'Dinner buffet + birthday cake',cl:'Ice cream & dessert counter',fn:'Kids menu + cake-cutting setup.',dn:'Theme balloons, stage & table décor.',a2:'Cake, candles & party setup'},
+      'Aqeeqah':{bl:'Lunch buffet — desi',cl:'Sweets & beverages',fn:'Traditional menu with sweet distribution boxes.',dn:'Soft pastel décor, stage & seating.',a2:'Sweet distribution boxes'},
+      'Engagement':{bl:'Dinner buffet — desi + continental',cl:'Welcome drinks & chaat counter',fn:'Ring-ceremony setup on stage.',dn:'Elegant floral stage & table centerpieces.',a2:'Photography backdrop & lighting'},
+      'Nikkah':{bl:'Dinner buffet — desi',cl:'Welcome drinks counter',fn:'Nikkah seating with separate family section.',dn:'Simple elegant stage with floral entrance.',a2:'Nikkah stage & family seating'}
+    };
+    var d=M[e]||{bl:'Dinner buffet — Karahi, Biryani, BBQ, Naan, Dessert',cl:'Welcome drinks & chaat counter',fn:'Separate vegetarian counter available. No beef.',dn:'White & gold floral stage, entrance & table décor.',a2:'Extra service staff & waiters'};
+    var menu=[{item:d.bl,qty:g,rate:rate1}];
+    if(counter>0)menu.push({item:d.cl,qty:g,rate:crate});
+    var decor=[];
+    if(decorTotal>0){var x1=Math.round(decorTotal*0.5),x2=Math.round(decorTotal*0.3);decor=[{item:'Main stage décor',p:x1},{item:'Entrance & table centerpieces',p:x2},{item:'Lighting & ambiance',p:decorTotal-x1-x2}];}
+    var addons=[];
+    if(addonTotal>0){var y1=Math.round(addonTotal*0.6);addons=[{item:'Lighting & sound setup',p:y1},{item:d.a2,p:addonTotal-y1}];}
+    return {menu:menu,decor:decor,addons:addons,foodNotes:d.fn,decorNotes:d.dn};
+  }
   BK.forEach(function(b,i){
     b.id='bk'+i;
     if(SEED_NOTES[b.id])b.notes=SEED_NOTES[b.id];
-    var o=SEED_ORDER[b.id];
-    if(o){b.menu=o.menu;b.decor=o.decor;b.addons=o.addons;b.foodNotes=o.foodNotes;b.decorNotes=o.decorNotes;}
+    var o=SEED_ORDER[b.id]||buildOrder(b);
+    b.menu=o.menu;b.decor=o.decor;b.addons=o.addons;b.foodNotes=o.foodNotes;b.decorNotes=o.decorNotes;
   });
 
   // ---------- helpers ----------
