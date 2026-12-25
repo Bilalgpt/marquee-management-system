@@ -269,6 +269,16 @@
   :root[data-theme="light"] .item-row .i-del:hover{background:#fbe6e6;color:#a23030;border-color:#e3b9b9;}
   .ed-foot{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
   .ed-sub{font-size:12.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .item-row{flex-wrap:wrap;}
+  .item-row .i-qty{width:74px;flex:0 0 74px;text-align:center;font-variant-numeric:tabular-nums;}
+  .item-row .i-rate{width:92px;flex:0 0 92px;text-align:right;font-variant-numeric:tabular-nums;}
+  .item-row .i-x{color:var(--ink-faint);font-size:13px;flex:0 0 auto;}
+  .item-row .i-amt{flex:0 0 104px;width:104px;text-align:right;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .li-q{color:var(--ink-faint);font-size:12px;margin-left:5px;font-variant-numeric:tabular-nums;}
+  .ed-colhead{display:flex;gap:8px;align-items:center;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:6px;padding:0 2px;}
+  .ed-colhead .ch-name{flex:1;min-width:0;} .ed-colhead .ch-q{flex:0 0 74px;text-align:center;}
+  .ed-colhead .ch-r{flex:0 0 108px;text-align:right;} .ed-colhead .ch-a{flex:0 0 138px;text-align:right;}
+  @media (max-width:560px){.ed-colhead{display:none;}}
 
   /* ---------- modal ---------- */
   .backdrop{position:fixed;inset:0;background:rgba(14,24,20,.5);backdrop-filter:blur(3px);
@@ -568,27 +578,33 @@
     bk9:'Outdoor lawn portion — arrange 6 extra patio heaters. Elderly guests: wheelchair ramp at entrance.'
   };
   var SEED_ORDER={
-    bk0:{ // Ahsan & Zoya — Walima (a=720000)
-      menu:[{item:'Mutton Karahi',p:95000},{item:'Chicken Biryani',p:80000},{item:'BBQ — Seekh & Malai Boti',p:70000},
-        {item:'Naan & Roghni Roti',p:20000},{item:'Salad bar & Raita',p:25000},{item:'Dessert — Kheer & Gulab Jamun',p:35000},{item:'Soft drinks & water',p:25000}],
+    bk0:{ // Ahsan & Zoya — Walima (450 guests, a=720000)
+      menu:[{item:'Dinner buffet — Karahi, Biryani, BBQ, Naan, Dessert',qty:450,rate:700},
+        {item:'Welcome drinks & chaat counter',qty:450,rate:60},
+        {item:'Vegetarian special counter',qty:40,rate:200}],
       decor:[{item:'Main stage floral décor (white & gold)',p:120000},{item:'Entrance & walkway décor',p:45000},{item:'Table centerpieces (45 tables)',p:55000},{item:'Fairy lights & ambient lighting',p:40000}],
       addons:[{item:'Cold sparklers — bride entry',p:30000},{item:'Sound system & DJ',p:50000},{item:'Extra service staff (10)',p:30000}],
       foodNotes:'Separate vegetarian counter for ~40 guests. No beef in any dish.',
       decorNotes:'White & gold theme. Cold sparkler bride entry at 8:00 PM.'},
-    bk1:{ // NetSol — Corporate Dinner (a=980000)
-      menu:[{item:'Buffet dinner — continental + desi (520)',p:520000},{item:'Live BBQ counter',p:60000},{item:'Dessert station',p:45000},{item:'Tea / coffee & beverages',p:40000}],
+    bk1:{ // NetSol — Corporate Dinner (520 guests, a=980000)
+      menu:[{item:'Corporate dinner buffet (continental + desi)',qty:520,rate:1250},
+        {item:'Live BBQ counter',qty:500,rate:30}],
       decor:[{item:'Corporate stage & backdrop branding',p:90000},{item:'Table setup & linen (52 tables)',p:70000},{item:'Ambient lighting',p:35000}],
       addons:[{item:'Projector + screen + AV',p:60000},{item:'Sound system & mics',p:35000},{item:'Valet parking (120 cars)',p:25000}],
       foodNotes:'Dinner served 9:30 PM sharp. Vegetarian + Jain options for 25 guests.',
       decorNotes:'Company logo on stage backdrop. Clean, corporate look.'},
-    bk2:{ // Fatima & Daniyal — Mehndi (a=460000)
-      menu:[{item:'Mehndi dinner buffet (300)',p:240000},{item:'Chaat & gol gappa counter',p:25000},{item:'Live pakora / samosa counter',p:20000},{item:'Dessert — Jalebi & ice cream',p:25000}],
+    bk2:{ // Fatima & Daniyal — Mehndi (300 guests, a=460000)
+      menu:[{item:'Mehndi dinner buffet',qty:300,rate:900},
+        {item:'Chaat & gol gappa counter',qty:300,rate:100},
+        {item:'Dessert — jalebi & ice cream',qty:200,rate:50}],
       decor:[{item:'Yellow & orange floral stage',p:70000},{item:'Marigold entrance & hangings',p:35000},{item:'Floor seating & cushions',p:25000}],
       addons:[{item:'Dhol player',p:12000},{item:'Sound system',p:8000}],
       foodNotes:'No beef. Extra sweets arranged for the dholki.',
       decorNotes:'Yellow & orange theme, marigold focus. Dholki setup on stage.'},
-    bk3:{ // Malik Family — Baraat (a=1250000)
-      menu:[{item:'Grand dinner buffet (750)',p:675000},{item:'Live BBQ — seekh, tikka, malai boti',p:120000},{item:'Fruit & salad bar',p:45000},{item:'Dessert counter (assorted)',p:60000},{item:'Beverages',p:50000}],
+    bk3:{ // Malik Family — Baraat (750 guests, a=1250000)
+      menu:[{item:'Grand dinner buffet',qty:750,rate:1120},
+        {item:'Live BBQ — seekh, tikka, malai boti',qty:750,rate:120},
+        {item:'Fruit & salad bar',qty:500,rate:40}],
       decor:[{item:'Main stage — royal red & gold',p:130000},{item:'Entrance gate & car décor',p:50000},{item:'Table centerpieces (75 tables)',p:70000}],
       addons:[{item:'Horse for groom entrance',p:25000},{item:'Sound & DJ',p:25000}],
       foodNotes:'Family requested extra-spicy karahi. Keep a mild batch for elders.',
@@ -799,10 +815,14 @@
     $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding · click a booking for menu, décor &amp; payments';
   }
   function findBk(id){return BK.filter(function(b){return b.id===id;})[0];}
-  function sumArr(a){return (a||[]).reduce(function(s,x){return s+x.p;},0);}
+  function itemAmt(x){return (x.qty!=null&&x.rate!=null)?x.qty*x.rate:(x.p||0);}
+  function sumArr(a){return (a||[]).reduce(function(s,x){return s+itemAmt(x);},0);}
   function liList(arr){
     if(!arr||!arr.length)return '<div class="li" style="color:var(--ink-faint)">Not itemized yet</div>';
-    return arr.map(function(x){return '<div class="li"><span class="n">'+esc(x.item)+'</span><span class="p">'+rs(x.p)+'</span></div>';}).join('')+
+    return arr.map(function(x){
+      var q=(x.qty!=null&&x.rate!=null)?' <span class="li-q">'+x.qty+' × '+rs(x.rate)+'</span>':'';
+      return '<div class="li"><span class="n">'+esc(x.item)+q+'</span><span class="p">'+rs(itemAmt(x))+'</span></div>';
+    }).join('')+
       '<div class="li-sub"><span>Subtotal</span><span class="p">'+rs(sumArr(arr))+'</span></div>';
   }
   function openDetail(id){
@@ -836,55 +856,81 @@
   }
   function openItemsEditor(id){
     var b=findBk(id);if(!b)return;
-    function section(title,key){
-      return '<div class="detail-sec"><h5>'+title+'</h5><div class="items-wrap" id="'+key+'-wrap"></div>'+
+    function section(title,key,pp){
+      return '<div class="detail-sec"><h5>'+title+'</h5>'+
+        (pp?'<div class="ed-colhead"><span class="ch-name">Item</span><span class="ch-q">Guests / qty</span><span class="ch-r">Rate</span><span class="ch-a">Amount</span></div>':'')+
+        '<div class="items-wrap" id="'+key+'-wrap" data-pp="'+(pp?1:'')+'"></div>'+
         '<div class="ed-foot"><button type="button" class="note-add ed-add" data-wrap="'+key+'-wrap">+ Add item</button><span class="ed-sub" id="'+key+'-sub"></span></div></div>';
     }
     openModal(
-      '<div class="modal-head"><div><h3>Edit menu &amp; décor</h3><p>'+esc(b.c)+' · '+b.e+' · '+b.h+' Hall</p></div>'+closeX()+'</div>'+
+      '<div class="modal-head"><div><h3>Edit menu &amp; décor</h3><p>'+esc(b.c)+' · '+b.e+' · '+b.h+' Hall · '+b.g+' guests</p></div>'+closeX()+'</div>'+
       '<div class="modal-body">'+
-        section('🍽 Menu / catering','ed-menu')+
-        section('✨ Decoration','ed-decor')+
-        section('➕ Add-ons','ed-addons')+
+        section('🍽 Menu / catering (per plate)','ed-menu',true)+
+        section('✨ Decoration','ed-decor',false)+
+        section('➕ Add-ons','ed-addons',false)+
         '<div class="pay-summary"><div><span>New package total</span><b id="ed-grand"></b></div></div>'+
         '<div class="modal-foot"><button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="ed-save">Save items</button></div>'+
       '</div>', true);
 
+    function rowAmt(r){
+      if(r.querySelector('.i-rate')){
+        var q=parseInt(r.querySelector('.i-qty').value,10)||0, rt=parseInt(r.querySelector('.i-rate').value,10)||0, amt=q*rt;
+        var ae=r.querySelector('.i-amt');if(ae)ae.textContent=rs(amt);
+        return amt;
+      }
+      return parseInt(r.querySelector('.i-price').value,10)||0;
+    }
     function recalc(){
       var grand=0;
       ['ed-menu','ed-decor','ed-addons'].forEach(function(key){
         var sub=0;
-        Array.prototype.forEach.call(document.querySelectorAll('#'+key+'-wrap .item-row'),function(r){
-          sub+=parseInt(r.querySelector('.i-price').value,10)||0;});
+        Array.prototype.forEach.call(document.querySelectorAll('#'+key+'-wrap .item-row'),function(r){sub+=rowAmt(r);});
         $('#'+key+'-sub').textContent='Subtotal '+rs(sub);grand+=sub;
       });
       $('#ed-grand').textContent=rs(grand);
     }
-    function makeRow(name,price){
+    function makeRow(pp,x){
+      x=x||{};
       var row=document.createElement('div');row.className='item-row';
-      row.innerHTML='<input class="i-name" type="text" placeholder="Item name" value="'+esc(name||'')+'">'+
-        '<input class="i-price" type="number" min="0" step="1000" placeholder="0" value="'+(price!=null&&price!==''?price:'')+'">'+
-        '<button type="button" class="i-del" aria-label="Remove item">×</button>';
+      if(pp){
+        var q=(x.qty!=null?x.qty:''), rt=(x.rate!=null?x.rate:(x.p!=null?x.p:''));
+        if(x.qty==null&&x.p!=null){q=1;rt=x.p;}
+        row.innerHTML='<input class="i-name" type="text" placeholder="Dish / menu item" value="'+esc(x.item||'')+'">'+
+          '<input class="i-qty" type="number" min="0" step="1" placeholder="Qty" value="'+q+'">'+
+          '<span class="i-x">×</span>'+
+          '<input class="i-rate" type="number" min="0" step="50" placeholder="Rate" value="'+rt+'">'+
+          '<span class="i-amt">Rs 0</span>'+
+          '<button type="button" class="i-del" aria-label="Remove item">×</button>';
+        row.querySelector('.i-qty').addEventListener('input',recalc);
+        row.querySelector('.i-rate').addEventListener('input',recalc);
+      }else{
+        row.innerHTML='<input class="i-name" type="text" placeholder="Item name" value="'+esc(x.item||'')+'">'+
+          '<input class="i-price" type="number" min="0" step="1000" placeholder="0" value="'+(x.p!=null&&x.p!==''?x.p:'')+'">'+
+          '<button type="button" class="i-del" aria-label="Remove item">×</button>';
+        row.querySelector('.i-price').addEventListener('input',recalc);
+      }
       row.querySelector('.i-del').addEventListener('click',function(){row.remove();recalc();});
-      row.querySelector('.i-price').addEventListener('input',recalc);
       return row;
     }
-    function fill(key,arr){
+    function fill(key,arr,pp){
       var wrap=$('#'+key+'-wrap');
-      (arr||[]).forEach(function(x){wrap.appendChild(makeRow(x.item,x.p));});
-      if(!arr||!arr.length)wrap.appendChild(makeRow('',''));
+      (arr||[]).forEach(function(x){wrap.appendChild(makeRow(pp,x));});
+      if(!arr||!arr.length)wrap.appendChild(makeRow(pp,null));
     }
-    fill('ed-menu',b.menu);fill('ed-decor',b.decor);fill('ed-addons',b.addons);recalc();
+    fill('ed-menu',b.menu,true);fill('ed-decor',b.decor,false);fill('ed-addons',b.addons,false);recalc();
 
     Array.prototype.forEach.call(document.querySelectorAll('.ed-add'),function(btn){
-      btn.addEventListener('click',function(){$('#'+btn.getAttribute('data-wrap')).appendChild(makeRow('',''));recalc();});
+      btn.addEventListener('click',function(){var wrap=$('#'+btn.getAttribute('data-wrap'));wrap.appendChild(makeRow(wrap.getAttribute('data-pp')==='1',null));recalc();});
     });
     $('#ed-save').addEventListener('click',function(){
       function collect(key){
         var out=[];
         Array.prototype.forEach.call(document.querySelectorAll('#'+key+'-wrap .item-row'),function(r){
-          var n=r.querySelector('.i-name').value.trim();
-          if(n)out.push({item:n,p:parseInt(r.querySelector('.i-price').value,10)||0});
+          var n=r.querySelector('.i-name').value.trim();if(!n)return;
+          if(r.querySelector('.i-rate')){
+            var q=parseInt(r.querySelector('.i-qty').value,10)||0, rt=parseInt(r.querySelector('.i-rate').value,10)||0;
+            out.push({item:n,qty:q,rate:rt,p:q*rt});
+          }else{out.push({item:n,p:parseInt(r.querySelector('.i-price').value,10)||0});}
         });
         return out;
       }
