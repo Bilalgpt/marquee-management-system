@@ -222,7 +222,7 @@
   .seg button{border:0;background:transparent;color:var(--ink-soft);font-size:13px;padding:6px 13px;border-radius:7px;font-weight:600;}
   .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
   .tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow);}
-  table{width:100%;border-collapse:collapse;min-width:1040px;}
+  table{width:100%;border-collapse:collapse;min-width:1320px;}
   th{text-align:left;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-faint);
     font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);}
   td{padding:13px 16px;border-bottom:1px solid var(--line-soft);font-size:13.5px;vertical-align:middle;}
@@ -260,9 +260,16 @@
   .modal-body{padding:18px 22px 22px;}
   .field{margin-bottom:14px;}
   .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.3px;}
-  .field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+  .field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
     background:var(--inset);color:var(--ink);font-size:14px;font-family:inherit;}
-  .field input:focus,.field select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand);}
+  .field textarea{resize:vertical;line-height:1.5;min-height:52px;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand);}
+  .note-cell{max-width:230px;}
+  .note-text{display:block;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);font-size:12.5px;cursor:pointer;}
+  .note-text:hover{color:var(--ink);text-decoration:underline dotted;}
+  .note-add{border:1px dashed var(--line);background:transparent;color:var(--ink-faint);font-size:12px;padding:6px 10px;border-radius:7px;white-space:nowrap;}
+  .note-add:hover{border-color:var(--brand);color:var(--brand-ink);}
+  .note-line{display:flex;gap:7px;align-items:flex-start;background:var(--hold-bg);color:var(--hold-ink);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.45;margin-top:8px;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .avail{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:11px 13px;border-radius:10px;margin-bottom:14px;}
   .avail.ok{background:var(--ok-bg);color:var(--ok-ink);}
@@ -453,7 +460,7 @@
         <div class="tbl-wrap">
           <table><thead><tr>
             <th>Date</th><th>Hall</th><th>Event</th><th>Client</th><th>Contact</th><th>Guests</th>
-            <th>Total</th><th>Advance paid</th><th>Remaining</th><th>Payment</th><th>Status</th><th>Action</th>
+            <th>Total</th><th>Advance paid</th><th>Remaining</th><th>Payment</th><th>Status</th><th>Notes / requirements</th><th>Action</th>
           </tr></thead><tbody id="bkBody"></tbody></table>
         </div>
       </section>
@@ -529,13 +536,22 @@
     {d:'2027-01-24',h:'Orchid', e:'Walima',c:'Shahzaib & Rania',ph:'0333-2201574',g:600,a:950000,adv:500000,s:'confirmed',t:'8:00 PM'}
   ];
   var REV = [{m:'Jul',v:3.1},{m:'Aug',v:2.6},{m:'Sep',v:4.2},{m:'Oct',v:5.1},{m:'Nov',v:4.7},{m:'Dec',v:6.3}]; // monthly revenue, millions PKR
-  BK.forEach(function(b,i){b.id='bk'+i;});
+  var SEED_NOTES={
+    bk0:'Bride entry with cold sparklers at 8:00 PM. Separate vegetarian counter for ~40 guests. White & gold stage décor.',
+    bk1:'Stage + projector and screen required for presentation. Reserved parking for 120 cars. Dinner served 9:30 PM sharp.',
+    bk2:'Yellow & orange mehndi theme. Dholki setup on stage, extra floor seating. No beef in menu.',
+    bk3:'Groom arriving on horse — coordinate main gate entrance at 8:15 PM. Fireworks NOT allowed by family.',
+    bk7:'⚠ Advance still pending — follow up with client before 27 Dec to confirm the hold.',
+    bk9:'Outdoor lawn portion — arrange 6 extra patio heaters. Elderly guests: wheelchair ramp at entrance.'
+  };
+  BK.forEach(function(b,i){b.id='bk'+i; if(SEED_NOTES[b.id])b.notes=SEED_NOTES[b.id];});
 
   // ---------- helpers ----------
   var $=function(s,r){return (r||document).querySelector(s);};
   var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
   var rs=function(n){return 'Rs '+Math.round(n).toLocaleString('en-US');};
   var lac=function(n){var l=n/100000;return 'Rs '+(l>=100?(l/100).toFixed(1)+' Cr':(l.toFixed(l>=10?0:1))+' Lac');};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var DOWL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   var fmtD=function(iso){var p=iso.split('-');return parseInt(p[2],10)+' '+MON[parseInt(p[1],10)-1];};
@@ -578,7 +594,8 @@
       box.appendChild(el('div','tl-row',
         '<div class="tl-time">'+b.t+'</div>'+
         hallChip(b.h)+
-        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+'</div></div>'+
+        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+'</div>'+
+          (b.notes?'<div class="note-line" style="margin-top:6px">📝 '+esc(b.notes)+'</div>':'')+'</div>'+
         '<div class="tl-guests">'+b.g+' guests</div>'));
     });
   }
@@ -650,7 +667,8 @@
     var list=BK.filter(function(b){return b.h===h.name&&new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);});
     var rows=list.length?list.map(function(b){
       return '<div class="day-ev"><div class="tl-time">'+dowOf(b.d)+'<br>'+fmtD(b.d)+'</div>'+
-        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+' · 📞 '+(b.ph||'—')+' · '+b.g+' guests · '+b.t+'</div></div>'+
+        '<div class="tl-main"><div class="ev">'+b.e+'</div><div class="cl">'+b.c+' · 📞 '+(b.ph||'—')+' · '+b.g+' guests · '+b.t+'</div>'+
+        (b.notes?'<div class="note-line">📝 '+esc(b.notes)+'</div>':'')+'</div>'+
         (b.s==='hold'?'<span class="tag hold">Hold</span>':'<span class="tag conf">Confirmed</span>')+'</div>';
     }).join(''):'<p style="color:var(--ink-soft)">No upcoming bookings for this hall.</p>';
     openModal(
@@ -690,7 +708,8 @@
       var rem=b.a-b.adv;
       return '<div class="day-ev">'+hallChip(b.h)+
         '<div class="tl-main"><div class="ev">'+b.e+' · '+b.t+'</div><div class="cl">'+b.c+' · 📞 '+(b.ph||'—')+' · '+b.g+' guests</div></div>'+
-        '<div class="tl-guests num" style="text-align:right">'+rs(b.a)+'<br><span style="font-size:11.5px;color:'+(rem>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+(rem>0?rs(rem)+' due':'paid')+'</span></div></div>';
+        '<div class="tl-guests num" style="text-align:right">'+rs(b.a)+'<br><span style="font-size:11.5px;color:'+(rem>0?'var(--hold-ink)':'var(--ok-ink)')+'">'+(rem>0?rs(rem)+' due':'paid')+'</span></div></div>'+
+        (b.notes?'<div class="note-line">📝 '+esc(b.notes)+'</div>':'');
     }).join('');
     openModal('<div class="modal-head"><div><h3>'+dowOf(iso)+', '+fmtD(iso)+' '+iso.split('-')[0]+'</h3><p>'+evs.length+' event'+(evs.length>1?'s':'')+' booked</p></div>'+closeX()+'</div><div class="modal-body">'+rows+'</div>');
   }
@@ -716,6 +735,7 @@
         '<td class="amt" style="color:'+(rem>0?'var(--hold-ink)':'var(--ink-faint)')+'">'+(rem>0?rs(rem):'—')+'</td>'+
         '<td>'+pay+'</td>'+
         '<td>'+(b.s==='hold'?'<span class="tag hold">On hold</span>':'<span class="tag conf">Confirmed</span>')+'</td>'+
+        '<td class="note-cell">'+(b.notes?'<span class="note-text" data-note="'+b.id+'" title="'+esc(b.notes)+'">📝 '+esc(b.notes)+'</span>':'<button class="note-add" data-note="'+b.id+'">+ Add note</button>')+'</td>'+
         '<td>'+(rem>0?'<button class="pay-btn" data-id="'+b.id+'">Record payment</button>':'<span class="paid-mark">✓ Cleared</span>')+'</td>');
       body.appendChild(tr);
     });
@@ -723,6 +743,24 @@
     $('#bkCount').innerHTML=list.length+' records · <b style="color:var(--hold-ink)">'+rs(outstanding)+'</b> outstanding';
   }
   function findBk(id){return BK.filter(function(b){return b.id===id;})[0];}
+  function openNote(id){
+    var b=findBk(id);if(!b)return;
+    openModal(
+      '<div class="modal-head"><div><h3>Notes &amp; special requirements</h3><p>'+esc(b.c)+' · '+b.e+' · '+b.h+' Hall · '+dowOf(b.d)+' '+fmtD(b.d)+'</p></div>'+closeX()+'</div>'+
+      '<div class="modal-body">'+
+        '<div class="field"><label>What did the client ask for?</label>'+
+          '<textarea id="n-text" rows="5" placeholder="e.g. Cold sparkler entry, separate veg counter for 40, parking for 100 cars, no beef in menu, extra heaters for lawn…">'+esc(b.notes||'')+'</textarea></div>'+
+        '<div class="modal-foot">'+
+          (b.notes?'<button class="btn ghost" id="n-clear" style="margin-right:auto;color:#a23030;border-color:#e3b9b9">Clear</button>':'')+
+          '<button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="n-save">Save notes</button></div>'+
+      '</div>');
+    $('#n-save').addEventListener('click',function(){
+      b.notes=$('#n-text').value.trim();
+      __closeModal();renderAll();
+      toast(b.notes?'Notes saved for '+b.c:'Notes cleared for '+b.c);
+    });
+    var clr=$('#n-clear'); if(clr) clr.addEventListener('click',function(){b.notes='';__closeModal();renderAll();toast('Notes cleared for '+b.c);});
+  }
   function openPayment(id){
     var b=findBk(id);if(!b)return;
     var rem=b.a-b.adv;
@@ -783,6 +821,7 @@
           '<div class="field"><label>Advance received (Rs)</label><input type="number" id="f-adv" value="0" min="0" step="10000"></div>'+
         '</div>'+
         '<div class="avail ok" id="f-balance" style="background:var(--surface-2);color:var(--ink-soft)"></div>'+
+        '<div class="field"><label>Special requirements / notes (optional)</label><textarea id="f-notes" rows="2" placeholder="Anything specific the client mentioned…"></textarea></div>'+
         '<div class="modal-foot"><button class="btn ghost" onclick="__closeModal()">Cancel</button><button class="btn" id="f-save">Confirm booking</button></div>'+
       '</div>');
     var chk=function(){
@@ -812,7 +851,7 @@
       var client=$('#f-client').value.trim()||'New client';
       var amt=parseInt($('#f-amt').value,10)||0, adv=Math.min(amt,parseInt($('#f-adv').value,10)||0);
       var nb={id:'bk'+Date.now(),d:$('#f-date').value,h:$('#f-hall').value,e:$('#f-event').value,c:client,
-        ph:$('#f-phone').value.trim()||'—',
+        ph:$('#f-phone').value.trim()||'—',notes:$('#f-notes').value.trim(),
         g:parseInt($('#f-guests').value,10)||100,a:amt,adv:adv,s:'confirmed',t:'7:30 PM'};
       BK.push(nb);
       __closeModal();
@@ -843,7 +882,10 @@
   $('#calNext').addEventListener('click',function(){calCur.setMonth(calCur.getMonth()+1);renderCalendar();});
   $('#bkFilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     bkF=b.getAttribute('data-f');Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('on',c===b);});renderBookings();});
-  $('#bkBody').addEventListener('click',function(e){var btn=e.target.closest('.pay-btn');if(btn)openPayment(btn.getAttribute('data-id'));});
+  $('#bkBody').addEventListener('click',function(e){
+    var pb=e.target.closest('.pay-btn');if(pb){openPayment(pb.getAttribute('data-id'));return;}
+    var nb=e.target.closest('[data-note]');if(nb){openNote(nb.getAttribute('data-note'));}
+  });
 
   var themed=null;
   $('#themeBtn').addEventListener('click',function(){
@@ -861,7 +903,7 @@
   // expose a compact, live venue summary for the chat assistant
   window.__demoContext=function(){
     var halls=HALLS.map(function(h){return h.name+' (cap '+h.cap+')';}).join(', ');
-    var today=BK.filter(function(b){return b.d===TODAY_ISO;}).map(function(b){return b.h+': '+b.e+' for '+b.c+', '+b.g+' guests, '+b.t;});
+    var today=BK.filter(function(b){return b.d===TODAY_ISO;}).map(function(b){return b.h+': '+b.e+' for '+b.c+', '+b.g+' guests, '+b.t+(b.notes?'. Special requirements: '+b.notes:'');});
     var upcoming=BK.filter(function(b){return new Date(b.d)>=TODAY;}).sort(function(a,b){return a.d.localeCompare(b.d);}).slice(0,12)
       .map(function(b){return fmtD(b.d)+' — '+b.h+': '+b.e+' ('+b.c+', '+b.g+' guests)'+(b.s==='hold'?' [on hold]':'');});
     return 'Venue: Shalimar Grand Marquee, Canal Road, Lahore. Today is Fri 25 December 2026.\n'+
